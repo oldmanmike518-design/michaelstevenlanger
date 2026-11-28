@@ -9,7 +9,7 @@ Live site: https://mikeslanger.com/
 | URL | File | What it is |
 | --- | --- | --- |
 | `/` | `index.html` | Introduction with the decorative hero globe, featured work, a short about section, and the contact section |
-| `/work/` | `work/index.html` | Case studies for Prompt Duel and Agent Sandbox (the problem, what it does, my part, what you can inspect), a short note on Swivl, and "Prototypes and creative work": smaller projects tagged Internal or Paused |
+| `/work/` | `work/index.html` | Case studies for Prompt Duel and Agent Sandbox (the problem, what it does, my part, what you can inspect), a short note on Swivl, and "Prototypes and creative work": smaller projects tagged Internal |
 | `/about/` | `about/index.html` | Background and the interactive travel map |
 | `/education/` | `education/index.html` | Introduction for educators and a link to the survey |
 | `/education/share/` | `education/share/index.html` | Educator survey, embedded from Tally |
