@@ -401,6 +401,41 @@ ul { list-style: none; }
 }
 .project-body .invite-text { max-width: var(--measure); margin-left: 0; }
 
+/* MORE WORK (work page): smaller projects, each tagged with where it stands */
+.exp .exp-status {
+  align-self: flex-start;
+  margin-bottom: 18px;
+  padding: 4px 10px;
+  border: 1px solid var(--border-contact);
+  color: var(--text-muted);
+  font-size: 0.66rem;
+  letter-spacing: 0.22em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+.exp .exp-kind {
+  margin-bottom: 24px;
+  color: var(--gray);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+.exp-facts { display: grid; gap: 16px; }
+.exp-facts dt {
+  margin-bottom: 4px;
+  color: var(--text);
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+.exp-facts dd {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  line-height: 1.7;
+}
+
 
 .more-link { margin-top: 36px; }
 
