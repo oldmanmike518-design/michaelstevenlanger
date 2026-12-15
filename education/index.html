@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Education | Michael Langer</title>
-  <meta name="description" content="Michael Langer works in sales at Swivl. A short survey for teachers, coaches, and school leaders about reflection and coaching." />
+  <title>Education | Michael Steven Langer</title>
+  <meta name="description" content="For educators: a short survey on reflection and coaching, plus how Michael Steven Langer’s background as a former educator informs his independent AI evaluation research." />
   <link rel="canonical" href="https://mikeslanger.com/education/" />
   <meta property="og:site_name" content="Michael Steven Langer" />
-  <meta property="og:title" content="Education | Michael Langer" />
-  <meta property="og:description" content="Michael Langer works in sales at Swivl. A short survey for teachers, coaches, and school leaders about reflection and coaching." />
+  <meta property="og:title" content="Education | Michael Steven Langer" />
+  <meta property="og:description" content="For educators: a short survey on reflection and coaching, plus how Michael Steven Langer’s background as a former educator informs his independent AI evaluation research." />
   <meta property="og:image" content="https://mikeslanger.com/assets/images/og.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -17,8 +17,8 @@
   <meta property="og:url" content="https://mikeslanger.com/education/" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Education | Michael Langer" />
-  <meta name="twitter:description" content="Michael Langer works in sales at Swivl. A short survey for teachers, coaches, and school leaders about reflection and coaching." />
+  <meta name="twitter:title" content="Education | Michael Steven Langer" />
+  <meta name="twitter:description" content="For educators: a short survey on reflection and coaching, plus how Michael Steven Langer’s background as a former educator informs his independent AI evaluation research." />
   <meta name="twitter:image" content="https://mikeslanger.com/assets/images/og.jpg" />
   <meta name="twitter:image:alt" content="Michael Steven Langer. Sales Professional · AI Builder · GTM Innovator." />
   <meta name="theme-color" content="#080808" />
@@ -27,6 +27,7 @@
   <link rel="preload" href="/assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/assets/css/site.css" />
   <link rel="stylesheet" href="/assets/css/education.css" />
+  <link rel="stylesheet" href="/assets/css/research.css" />
   <script src="/assets/js/site.js"></script>
 </head>
 <body>
@@ -37,6 +38,7 @@
     <nav aria-label="Main">
       <ul class="nav-links">
         <li><a href="/work/">Work</a></li>
+        <li><a href="/research/">Research</a></li>
         <li><a href="/about/">About</a></li>
         <li><a href="/education/" aria-current="page">Education</a></li>
         <li><a href="/#contact">Contact</a></li>
@@ -67,16 +69,49 @@
         </div>
       </div>
     </section>
+
+    <section class="section section-alt" id="educator-research" aria-labelledby="edu-research-title">
+      <div class="container">
+        <span class="section-label">Teaching &amp; AI Evaluation</span>
+        <h2 class="section-title" id="edu-research-title">From classroom rubrics to AI evaluation.</h2>
+        <div class="divider"></div>
+        <div class="prose">
+          <p>Before working in sales and building software, I worked as an educator. Teaching trains a specific habit of mind: writing clear rubrics, testing whether a check actually catches a misconception rather than rewarding confident phrasing, and turning errors into useful feedback.</p>
+          <p>That same discipline now guides my independent AI evaluation research. Much of my published work examines how automated graders fail on nuanced reading and reasoning tasks—using fictional school-district scenarios where accuracy and wording matter.</p>
+        </div>
+
+        <article class="edu-research-card" aria-labelledby="edu-grant-check-title">
+          <div class="featured-note-badges">
+            <span class="pill" data-tone="pass">Measured · Deterministic (12 checks)</span>
+            <span class="discipline-tag">15 December 2026</span>
+          </div>
+          <h3 id="edu-grant-check-title">When a keyword grader misses a false claim</h3>
+          <p>Using a fictional school district brief about a pending literacy grant application, twelve controlled edits show how an unrelated scheduling phrase can suppress a keyword-based check—and why evaluating rubrics themselves is essential before trusting automated scores.</p>
+          <p class="card-links">
+            <a class="project-link" href="/research/grant-check/">Read the full study</a>
+            <a class="project-link" href="/research/">Browse all research</a>
+          </p>
+        </article>
+
+        <!-- Future education-relevant studies from /research/data/index.json render here automatically. -->
+        <div data-research-feed="education" data-exclude="grant-check" hidden></div>
+
+        <p class="edu-separation-note"><strong>Independence disclosure:</strong> My AI evaluation research is completely independent of my sales role at Swivl. Every research scenario is 100% synthetic, and responses to the educator survey above are never used as research data.</p>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
     <p>&copy; <span id="footer-year">2026</span> Michael Steven Langer &nbsp;·&nbsp; Alexandria, Egypt</p>
     <ul class="footer-links">
       <li><a href="/work/">Work</a></li>
+      <li><a href="/research/">Research</a></li>
       <li><a href="/about/">About</a></li>
+      <li><a href="/education/">Education</a></li>
       <li><a href="/#contact">Contact</a></li>
     </ul>
   </footer>
 
+  <script src="/assets/js/research-index.js"></script>
 </body>
 </html>

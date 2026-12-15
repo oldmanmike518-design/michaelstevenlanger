@@ -1,6 +1,6 @@
 # mikeslanger.com
 
-Source for the personal site of Michael Steven Langer, a sales professional who builds software, AI tools, and workflows. It is plain HTML, CSS, and JavaScript. There is no framework, no build step, and no package manager.
+Source for the personal site of Michael Steven Langer—sales professional, AI builder, and independent AI evaluation researcher. Plain static HTML, CSS, and vanilla JavaScript with no framework, no build step, and no package manager.
 
 Live site: https://mikeslanger.com/
 
@@ -8,62 +8,97 @@ Live site: https://mikeslanger.com/
 
 | URL | File | What it is |
 | --- | --- | --- |
-| `/` | `index.html` | Introduction with the decorative hero globe, featured work, a short about section, and the contact section |
-| `/work/` | `work/index.html` | Case studies for Prompt Duel and Agent Sandbox (the problem, what it does, my part, what you can inspect), a short note on Swivl, and "Prototypes and creative work": smaller projects with status labels |
-| `/about/` | `about/index.html` | Background and the interactive travel map |
-| `/education/` | `education/index.html` | Introduction for educators and a link to the survey |
-| `/education/share/` | `education/share/index.html` | Educator survey, embedded from Tally |
+| `/` | `index.html` | Hero with decorative WebGL globe, Selected Work, featured Research finding, About brief, and Contact |
+| `/work/` | `work/index.html` | Case studies (Prompt Duel, Agent Sandbox), internal Swivl note, and Prototypes & creative work |
+| `/research/` | `research/index.html` | Independent AI evaluation research hub featuring published findings and methodological standards |
+| `/research/grant-check/` | `research/grant-check/index.html` | Research Note 01: deterministic 12-case grader audit on synthetic case C05 with interactive replay and recorded JSON |
+| `/about/` | `about/index.html` | Background (sales, software building, prior teaching) and interactive travel map |
+| `/education/` | `education/index.html` | Educator survey introduction, Swivl affiliation disclosure, and bridge connecting teaching background with independent AI research |
+| `/education/share/` | `education/share/index.html` | Educator survey embedded from Tally |
 | 404 | `404.html` | Page not found, served by GitHub Pages for unknown URLs |
 
-Contact details live in the `#contact` section on the home page. Other pages link to `/#contact`. A notes page is not included until there is real content for it.
+Contact details live in the `#contact` section on the home page. Other pages link to `/#contact`.
 
 ## Folder structure
 
 ```
 index.html
 work/index.html
+research/
+  index.html
+  grant-check/index.html
+  data/
+    index.json                centralized canonical registry of published studies
+    grant-check-c05.json      recorded 12-case deterministic dataset for Research Note 01
 about/index.html
-education/index.html
-education/share/index.html
+education/
+  index.html
+  share/index.html
 404.html
 robots.txt
 sitemap.xml
 CNAME
 assets/
   css/
-    site.css            shared styles: tokens, fonts, header, footer, cards, contact
-    home.css            home page hero
-    about.css           travel map and place list
-    education.css       education landing page and survey layout
+    site.css                  shared tokens, fonts, header, footer, cards, contact
+    home.css                  home page hero
+    about.css                 travel map and place list
+    education.css             education landing page and survey layout
+    research.css              research hub, study pages, and cross-section research cards
   js/
-    site.js             shared behavior: header state, fade in, email, cursor trail, old link redirects
-    hero-globe.js       decorative hero globe (home)
-    travel-map.js       interactive travel map (about)
+    site.js                   shared behavior: header state, fade in, email, cursor trail, legacy hash redirects
+    hero-globe.js             decorative hero globe (home)
+    travel-map.js             interactive travel map (about)
+    research-index.js         progressive-enhancement reader for research/data/index.json
+    grant-check.js            interactive 12-case replay workbench for /research/grant-check/
     vendor/
-      three.min.js      Three.js r134, unmodified, with its license
+      three.min.js            Three.js r134, unmodified, with its license
       three.LICENSE.txt
   data/
-    world.geojson       country outlines used by both globes, with its license
+    world.geojson             country outlines used by both globes, with its license
     world.geojson.LICENSE.txt
-  fonts/                Bebas Neue and Inter (latin subset, woff2), with their licenses
-  images/               portrait, Prompt Duel poster, social share image, favicon
+  fonts/                      Bebas Neue and Inter (latin subset, woff2), with their licenses
+  images/                     portrait, Prompt Duel poster, social share image, favicon
 ```
 
 ## Run it locally
 
-All paths in the site start with `/`, so serve the repository root. Any static server works:
+All paths start with `/`, so serve the repository root over HTTP:
 
 ```bash
 python3 -m http.server 8080
 ```
 
-Then open http://localhost:8080/. Opening the files directly from disk will not work, because the globes load their data with `fetch` and the paths are root relative.
+Then open http://localhost:8080/. Opening files directly from disk (`file://`) will not load root-relative assets or JSON datasets.
 
-## Editing
+## Editing & Maintenance
 
-- The header, footer, and `<head>` are written out in each page. When you change one, change them all. The current page's nav link carries `aria-current="page"`.
-- Places on the travel map are the `<li data-id="..." data-lat="..." data-lng="...">` items in `about/index.html`. Add or remove an item and the globe, the buttons, and the counts follow. Mark a place with `data-label` to show its name on the globe by default. The decorative arcs are listed by id in `routeIds` in `assets/js/travel-map.js`.
-- Add a page by creating `name/index.html`, copying the head, header, and footer from an existing page, and adding the URL to `sitemap.xml`.
+- **Shared chrome**: The `<head>`, 5-link `.site-header` (`Work`, `Research`, `About`, `Education`, `Contact`), and `.site-footer` are written out in each HTML file. When changing navigation or footer links, update all pages and keep `aria-current="page"` on the active section link.
+- **Travel map**: Places on `/about/` are driven by `<li data-id="..." data-lat="..." data-lng="...">` items in `about/index.html`. Add or remove an item and the globe, buttons, and counts update automatically. Decorative arcs live in `routeIds` in `assets/js/travel-map.js`.
+- **Public repository discipline**: GitHub Pages publishes directly from `main`, and the repository is public. Never commit drafts, placeholder metrics, or unpublished experiments to `main`—keep work in progress on local/private branches or outside this repository.
+
+## Adding a New Project (`/work/`)
+
+1. For a full case study, add an `<article class="project case no-media" id="slug">` block in `work/index.html` using `<dl class="facts">` (`The problem`, `What it does`, `My part`, `What you can inspect`).
+2. For a smaller experiment or prototype, add an `<article class="card exp" id="slug">` card inside `#more-work` with a clear status label (`Public prototype`, `Prototype`, `Internal`, etc.).
+3. If the project connects to published research, link directly to the study’s canonical URL under `/research/<slug>/`.
+
+## Adding a New Research Publication (`/research/<slug>/`)
+
+Each published study has **one canonical URL** (`/research/<slug>/`) and can surface across multiple sections (Research hub, Homepage, Education, Related Research) without duplicating its body content.
+
+1. **Create the study page**: Copy `research/grant-check/index.html` to `research/<slug>/index.html` and fill in the reusable publication structure:
+   - Canonical URL, publication date, `<title>`, meta/OG/Twitter tags, and `aria-current="page"` on `Research`
+   - `.page-head`: back link (`/research/`), study label, `h1.page-title`, `.divider`, `.lede`, byline, and `.note-scope-grid` evidence badges
+   - Research question & key findings
+   - Optional interactive demonstration (keep JS in `assets/js/<slug>.js` and provide readable static/table content so key findings remain accessible without JavaScript)
+   - Recorded results, methodology, honest limitations, and optional downloadable JSON/code in `research/data/<slug>.json`
+   - Related work & `<div data-related-for="<slug>" hidden></div>` slot
+2. **Register it in `research/data/index.json`**: Append an entry to `entries` with `id`, `number`, `title`, `url`, `published`, `published_display`, `research_question`, `evidence_status`, `evidence_tone`, `evidence_scope`, `disciplines`, `sections`, `summary`, `key_finding`, `metrics`, `downloads`, and `related_research`.
+   - `assets/js/research-index.js` automatically appends additional entries into `/research/` (`#more-research`), enables discipline filter controls once 2+ studies exist, surfaces education-tagged entries on `/education/#educator-research`, and populates `[data-related-for]` cross-links.
+   - If the new study becomes the flagship finding, update the static `.featured-note` block in `research/index.html` and `index.html` (and update `data-exclude` on the feed container) so it renders immediately even without JavaScript.
+3. **Update `sitemap.xml`**: Add `<url><loc>https://mikeslanger.com/research/<slug>/</loc><lastmod>YYYY-MM-DD</lastmod></url>`.
+4. **Verify before publishing**: Confirm zero CSP errors, zero inline styles/scripts, zero horizontal overflow across `1440px`, `768px`, `375px`, and `320px`, accurate evidence labels, and 100% synthetic/public-safe content.
 
 ## Form invitations
 
@@ -80,9 +115,7 @@ To point an invitation at a different form, change the `href` of the button insi
 
 Each page sets a strict policy in a `<meta>` tag: everything must come from the site's own origin, and inline scripts and inline `style` attributes are not allowed. Keep scripts in `assets/js/` and styles in `assets/css/`. If you ever add an outside resource, add its host to the policy on the pages that need it.
 
-The one exception today is `/education/share/`, which adds `frame-src https://tally.so` so the survey can be embedded. It uses a plain iframe without Tally's script, so nothing from the page address is passed into the form. The survey itself lives in Tally; the page only frames it and links to it.
-
-The form invitations are plain links that open Tally in a new tab, so they need no policy change.
+The one exception is `/education/share/`, which adds `frame-src https://tally.so` so the survey can be embedded without loading external scripts.
 
 ## Third party code and data
 
@@ -95,4 +128,4 @@ The form invitations are plain links that open Tally in a new tab, so they need 
 
 ## Deployment
 
-The site is static files, so GitHub Pages can publish the root of the `main` branch directly. Merging to `main` publishes the change. `CNAME` holds the custom domain, `mikeslanger.com`. There is nothing to build.
+The site is static files, so GitHub Pages publishes the root of the `main` branch directly. `CNAME` holds the custom domain, `mikeslanger.com`. There is nothing to build.

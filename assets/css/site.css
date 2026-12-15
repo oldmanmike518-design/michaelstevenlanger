@@ -498,7 +498,7 @@ ul { list-style: none; }
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
-.footer-links { display: flex; gap: 24px; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 6px 22px; }
 .footer-links a {
   display: inline-block;
   padding: 6px 0;
@@ -558,16 +558,31 @@ ul { list-style: none; }
 @media (max-width: 640px) {
   :root { --nav-h: 64px; }
   .nav-logo { font-size: 1.3rem; }
-  .nav-links { gap: 18px; }
-  .nav-links a { font-size: 0.7rem; letter-spacing: 0.14em; }
+  .nav-links { gap: 14px; }
+  .nav-links a { font-size: 0.68rem; letter-spacing: 0.12em; }
   .site-footer { flex-direction: column; align-items: flex-start; }
 }
 
-/* Very narrow phones: four header links still fit on one line. */
-@media (max-width: 400px) {
+/* Standard narrow phones (e.g. 375px): five header links stay on one line. */
+@media (max-width: 440px) {
+  .site-header { padding: 0 16px; gap: 10px; }
   .nav-logo { font-size: 1.2rem; }
-  .nav-links { gap: 12px; }
-  .nav-links a { font-size: 0.66rem; letter-spacing: 0.08em; }
+  .nav-links { gap: 10px; }
+  .nav-links a { font-size: 0.64rem; letter-spacing: 0.06em; }
+}
+
+/* Very narrow phones (320px): stack brand above links so text stays legible. */
+@media (max-width: 359px) {
+  :root { --nav-h: 78px; }
+  .site-header {
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    padding: 8px 12px 6px;
+  }
+  .nav-logo { font-size: 1.15rem; line-height: 1.1; }
+  .nav-links { gap: 10px; }
+  .nav-links a { padding: 4px 0; font-size: 0.63rem; letter-spacing: 0.05em; }
 }
 
 @media (prefers-reduced-motion: reduce) {

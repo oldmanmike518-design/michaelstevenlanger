@@ -5,11 +5,11 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Michael Steven Langer | Sales Professional · AI Builder · GTM Innovator</title>
-  <meta name="description" content="I work in sales. I build tools that make the work better. Software, AI tools, and workflows built from problems I run into on the job. U.S. citizen, working remotely from Alexandria, Egypt." />
+  <meta name="description" content="Sales professional, AI builder, and GTM innovator. Practical software, AI tools, workflows, and independent AI evaluation research. U.S. citizen based in Alexandria, Egypt." />
   <link rel="canonical" href="https://mikeslanger.com/" />
   <meta property="og:site_name" content="Michael Steven Langer" />
   <meta property="og:title" content="Michael Steven Langer | Sales Professional · AI Builder · GTM Innovator" />
-  <meta property="og:description" content="I work in sales. I build tools that make the work better. Software, AI tools, and workflows built from problems I run into on the job. U.S. citizen, working remotely from Alexandria, Egypt." />
+  <meta property="og:description" content="Sales professional, AI builder, and GTM innovator. Practical software, AI tools, workflows, and independent AI evaluation research. U.S. citizen based in Alexandria, Egypt." />
   <meta property="og:image" content="https://mikeslanger.com/assets/images/og.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -18,7 +18,7 @@
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Michael Steven Langer | Sales Professional · AI Builder · GTM Innovator" />
-  <meta name="twitter:description" content="I work in sales. I build tools that make the work better. Software, AI tools, and workflows built from problems I run into on the job. U.S. citizen, working remotely from Alexandria, Egypt." />
+  <meta name="twitter:description" content="Sales professional, AI builder, and GTM innovator. Practical software, AI tools, workflows, and independent AI evaluation research. U.S. citizen based in Alexandria, Egypt." />
   <meta name="twitter:image" content="https://mikeslanger.com/assets/images/og.jpg" />
   <meta name="twitter:image:alt" content="Michael Steven Langer. Sales Professional · AI Builder · GTM Innovator." />
   <meta name="theme-color" content="#080808" />
@@ -27,6 +27,7 @@
   <link rel="preload" href="/assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/assets/css/site.css" />
   <link rel="stylesheet" href="/assets/css/home.css?v=20261129-portrait" />
+  <link rel="stylesheet" href="/assets/css/research.css" />
   <script src="/assets/js/site.js"></script>
   <script type="application/ld+json">
 {
@@ -62,6 +63,7 @@
     <nav aria-label="Main">
       <ul class="nav-links">
         <li><a href="/work/">Work</a></li>
+        <li><a href="/research/">Research</a></li>
         <li><a href="/about/">About</a></li>
         <li><a href="/education/">Education</a></li>
         <li><a href="/#contact">Contact</a></li>
@@ -125,7 +127,50 @@
       </div>
     </section>
 
-    <section class="section about-brief" id="about" aria-labelledby="about-title">
+    <section class="section" id="research" aria-labelledby="research-title">
+      <div class="container">
+        <span class="section-label fade-in">Research</span>
+        <h2 class="section-title fade-in" id="research-title">Testing how AI systems—and their graders—fail.</h2>
+        <div class="divider fade-in"></div>
+        <p class="lede fade-in">Alongside building tools like <a class="text-link" href="/work/#agent-sandbox">Agent Sandbox</a>, I run independent synthetic evaluations investigating how AI agents make decisions and where automated checks overlook mistakes.</p>
+
+        <article class="featured-note fade-in" aria-labelledby="home-grant-check-title">
+          <div class="featured-note-main">
+            <div class="featured-note-badges">
+              <span class="pill" data-tone="pass">Measured · Deterministic (12 checks)</span>
+              <span class="discipline-tag">15 December 2026</span>
+            </div>
+            <h3 class="featured-note-title" id="home-grant-check-title">When a keyword grader misses a false claim</h3>
+            <p class="featured-note-kind">Research Note 01 · Synthetic case C05</p>
+            <p class="featured-note-body">In a synthetic school district brief, the board approved applying for a grant—not winning one. Across twelve controlled edits of a sales email congratulating the district on winning, an ordinary scheduling phrase (“let me know when you have time”) suppressed the keyword rule whenever both clauses shared a sentence. Splitting them into two sentences caused the rule to catch all six.</p>
+            <div class="featured-note-actions">
+              <a class="btn btn-primary" href="/research/grant-check/">Read study &amp; try all 12 cases</a>
+              <a class="project-link" href="/research/">Explore all research</a>
+            </div>
+          </div>
+
+          <div class="featured-note-stats">
+            <div class="fn-stat-grid">
+              <div class="fn-stat">
+                <strong data-tone="fail">3 / 6</strong>
+                <span>Combined sentence caught</span>
+              </div>
+              <div class="fn-stat">
+                <strong data-tone="pass">6 / 6</strong>
+                <span>Separate sentences caught</span>
+              </div>
+              <div class="fn-stat fn-stat-wide">
+                <strong data-tone="pass">100% vs. 33.8%</strong>
+                <span>Validated LLM judge vs. keyword pre-screen recall (116 labeled items)</span>
+              </div>
+            </div>
+            <p class="fn-scope-note">Twelve deterministic offline tests on a single synthetic case—not live AI agent runs or a real-world prevalence estimate.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section section-alt about-brief" id="about" aria-labelledby="about-title">
       <div class="container">
         <span class="section-label fade-in">About</span>
         <h2 class="section-title fade-in" id="about-title">A little about me.</h2>
@@ -164,7 +209,9 @@
     <p>&copy; <span id="footer-year">2026</span> Michael Steven Langer &nbsp;·&nbsp; Alexandria, Egypt</p>
     <ul class="footer-links">
       <li><a href="/work/">Work</a></li>
+      <li><a href="/research/">Research</a></li>
       <li><a href="/about/">About</a></li>
+      <li><a href="/education/">Education</a></li>
       <li><a href="/#contact">Contact</a></li>
     </ul>
   </footer>
