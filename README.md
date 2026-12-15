@@ -1,6 +1,6 @@
 # mikeslanger.com
 
-Source for the personal site of Michael Steven Langer—sales professional, AI builder, and independent AI evaluation researcher. Plain static HTML, CSS, and vanilla JavaScript with no framework, no build step, and no package manager.
+Source for the personal site of Michael Steven Langer, a sales professional, AI builder, and independent AI evaluation researcher. Plain static HTML, CSS, and vanilla JavaScript with no framework, no build step, and no package manager.
 
 Live site: https://mikeslanger.com/
 
@@ -75,7 +75,7 @@ Then open http://localhost:8080/. Opening files directly from disk (`file://`) w
 
 - **Shared chrome**: The `<head>`, 5-link `.site-header` (`Work`, `Research`, `About`, `Education`, `Contact`), and `.site-footer` are written out in each HTML file. When changing navigation or footer links, update all pages and keep `aria-current="page"` on the active section link.
 - **Travel map**: Places on `/about/` are driven by `<li data-id="..." data-lat="..." data-lng="...">` items in `about/index.html`. Add or remove an item and the globe, buttons, and counts update automatically. Decorative arcs live in `routeIds` in `assets/js/travel-map.js`.
-- **Public repository discipline**: GitHub Pages publishes directly from `main`, and the repository is public. Never commit drafts, placeholder metrics, or unpublished experiments to `main`—keep work in progress on local/private branches or outside this repository.
+- **Public repository discipline**: GitHub Pages publishes directly from `main`, and the repository is public. Never commit drafts, placeholder metrics, or unpublished experiments to `main`. Keep work in progress on local/private branches or outside this repository.
 
 ## Adding a New Project (`/work/`)
 

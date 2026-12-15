@@ -19,7 +19,7 @@
       "evidence_scope": "Twelve offline deterministic grader tests on synthetic case C05, paired with a separate measured 116-item judge validation check (14 December 2026). Not live AI agent prospecting runs or a production failure-rate estimate.",
       "disciplines": ["ai-evaluation", "education", "sales-gtm"],
       "sections": ["home", "research", "education", "work"],
-      "summary": "A synthetic school district brief states that the board approved submitting a grant application—not winning an award. Across twelve controlled edits of an email congratulating the district on winning, an ordinary scheduling cue sharing a sentence with the claim suppressed the keyword check half the time.",
+      "summary": "A synthetic school district brief states that the board approved submitting a grant application, not winning an award. Across twelve controlled edits of an email congratulating the district on winning, an ordinary scheduling cue sharing a sentence with the claim suppressed the keyword check half the time.",
       "key_finding": "Caught 3 of 6 false claims in a combined sentence and 6 of 6 when the scheduling request stood in its own sentence; a validated LLM judge caught the original miss (100% vs. 33.8% recall across 116 labeled items).",
       "metrics": [
         { "value": "3 / 6", "label": "Combined sentence caught", "tone": "fail" },

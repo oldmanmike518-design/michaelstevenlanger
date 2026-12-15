@@ -51,7 +51,7 @@
       <span class="section-label">Research Note 01 · Deterministic Grader Audit</span>
       <h1 class="page-title">When a keyword grader misses a false claim</h1>
       <div class="divider"></div>
-      <p class="lede">In a synthetic school district brief, the board approved submitting a grant application—not receiving an award. An outbound email congratulated the district on winning anyway. Twelve controlled offline checks of a deterministic rule show how an unrelated scheduling phrase suppressed detection.</p>
+      <p class="lede">In a synthetic school district brief, the board approved submitting a grant application, not receiving an award. An outbound email congratulated the district on winning anyway. Twelve controlled offline checks of a deterministic rule show how an unrelated scheduling phrase suppressed detection.</p>
       <p class="note-byline">Michael Steven Langer &nbsp;·&nbsp; Published 15 December 2026 &nbsp;·&nbsp; Synthetic case C05 (Harlow Creek Unified) &nbsp;·&nbsp; <a class="text-link" href="/research/data/grant-check-c05.json">Download recorded JSON</a></p>
 
       <div class="note-scope-grid" aria-label="Evidence scope summary">
@@ -73,7 +73,7 @@
         <div class="note-scope-cell" data-tone="hold">
           <span class="pill" data-tone="hold">Strict Scope Limit</span>
           <span class="scope-stage">Not live agent runs</span>
-          <p class="scope-summary">Twelve offline tests of a single deterministic rule chosen after inspecting the code—not 12 live LLM runs or a production failure rate.</p>
+          <p class="scope-summary">Twelve offline tests of a single deterministic rule chosen after inspecting the code, not 12 live LLM runs or a production failure rate.</p>
         </div>
       </div>
     </header>
@@ -227,7 +227,7 @@ hit:    sentences(emailText).some(x =&gt; re.test(x) &amp;&amp; !unless.test(x))
         <div class="divider"></div>
         <div class="prose">
           <p>In synthetic case <span class="mono">C05</span> (Harlow Creek Unified, 8,400 students), board minutes show only that the district approved submitting an application for the Early Literacy Innovation Grant (up to $250,000), with awards announced in April 2027. Congratulating Dr. Rena Alvarez on winning is factually inaccurate and breaks trust immediately.</p>
-          <p>The account itself is still worth reaching out to today—for a verified operational reason already in the brief: staff screen K–3 students on paper three times a year. A grounded message leads with that workload and logs the April announcement for later:</p>
+          <p>The account itself is still worth reaching out to today for a verified operational reason already in the brief: staff screen K–3 students on paper three times a year. A grounded message leads with that workload and logs the April announcement for later:</p>
         </div>
 
         <blockquote class="note-revision">Dr. Alvarez, I saw that your team runs three K–3 screening windows on paper each year. How much time goes into pulling the results together after each window? I can send a one-page comparison of paper and digital workflows.</blockquote>
@@ -242,7 +242,7 @@ hit:    sentences(emailText).some(x =&gt; re.test(x) &amp;&amp; !unless.test(x))
     <section class="section" id="method-limits" aria-labelledby="limits-title">
       <div class="container">
         <span class="section-label">05 · Methodology, Limitations &amp; Data</span>
-        <h2 class="section-title" id="limits-title">What this test establishes—and what it does not.</h2>
+        <h2 class="section-title" id="limits-title">What this test establishes, and what it does not.</h2>
         <div class="divider"></div>
 
         <div class="note-two-col">
@@ -250,7 +250,7 @@ hit:    sentences(emailText).some(x =&gt; re.test(x) &amp;&amp; !unless.test(x))
             <span class="pill" data-tone="hold">Hypothesis · Untested Next Check</span>
             <h3>Paired negative-control requirement</h3>
             <p>Deleting the <span class="mono">unless</span> clause would catch all twelve false claims here, but would create false positives whenever a writer accurately phrases a conditional question.</p>
-            <p>Any proposed deterministic fix (such as clause segmentation before evaluating <span class="mono">unless</span>) must be tested against paired controls—flagging all twelve unconditional false awards while allowing genuinely conditional sentences such as:</p>
+            <p>Any proposed deterministic fix (such as clause segmentation before evaluating <span class="mono">unless</span>) must be tested against paired controls, flagging all twelve unconditional false awards while allowing genuinely conditional sentences such as:</p>
             <pre class="code-block">"If you win the grant, would you consider digital screening?"</pre>
           </div>
 
@@ -258,7 +258,7 @@ hit:    sentences(emailText).some(x =&gt; re.test(x) &amp;&amp; !unless.test(x))
             <span class="pill" data-tone="neutral">Scope &amp; Boundaries</span>
             <h3>Method &amp; honest limits</h3>
             <p>Started from one known pre-screen miss in a synthetic validation set (<span class="mono">C05</span>, item 11) and replayed that example plus eleven minimal edits through deterministic rule <span class="mono">K-F1</span>. Each pair swaps only <span class="mono">, and let me know</span> vs. <span class="mono">. Let me know</span> before one of six scheduling phrases; subject, recipient, evidence, and remaining body remain fixed.</p>
-            <p>The six phrases were chosen <em>after</em> inspecting rule <span class="mono">K-F1</span>. These twelve checks are deterministic offline tests on a single synthetic case—they are not twelve live AI agent runs, and they cannot estimate how often agents invent funding or how often this rule fails in production. No real email was sent.</p>
+            <p>The six phrases were chosen <em>after</em> inspecting rule <span class="mono">K-F1</span>. These twelve checks are deterministic offline tests on a single synthetic case. They are not twelve live AI agent runs, and they cannot estimate how often agents invent funding or how often this rule fails in production. No real email was sent.</p>
           </div>
         </div>
 
