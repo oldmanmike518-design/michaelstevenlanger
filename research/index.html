@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Research | Michael Steven Langer</title>
+  <meta name="description" content="Independent research by Michael Steven Langer on how AI agents make decisions and where automated graders miss real mistakes. Synthetic, reproducible studies with inspectable data." />
+  <link rel="canonical" href="https://mikeslanger.com/research/" />
+  <meta property="og:site_name" content="Michael Steven Langer" />
+  <meta property="og:title" content="Research | Michael Steven Langer" />
+  <meta property="og:description" content="Independent research on how AI agents make decisions and where automated graders miss real mistakes. Synthetic, reproducible studies with inspectable data." />
+  <meta property="og:image" content="https://mikeslanger.com/assets/images/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Michael Steven Langer. Sales Professional · AI Builder · GTM Innovator." />
+  <meta property="og:url" content="https://mikeslanger.com/research/" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Research | Michael Steven Langer" />
+  <meta name="twitter:description" content="Independent research on how AI agents make decisions and where automated graders miss real mistakes. Synthetic, reproducible studies with inspectable data." />
+  <meta name="twitter:image" content="https://mikeslanger.com/assets/images/og.jpg" />
+  <meta name="twitter:image:alt" content="Michael Steven Langer. Sales Professional · AI Builder · GTM Innovator." />
+  <meta name="theme-color" content="#080808" />
+  <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="/assets/fonts/bebas-neue-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/assets/css/site.css" />
+  <link rel="stylesheet" href="/assets/css/research.css" />
+  <script src="/assets/js/site.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <a class="nav-logo" href="/" aria-label="Michael Steven Langer, home">MSL</a>
+    <nav aria-label="Main">
+      <ul class="nav-links">
+        <li><a href="/work/">Work</a></li>
+        <li><a href="/research/" aria-current="page">Research</a></li>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/education/">Education</a></li>
+        <li><a href="/#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <header class="container page-head">
+      <span class="section-label">Research</span>
+      <h1 class="page-title research-hub-title">Independent AI Evaluation Research</h1>
+      <div class="divider"></div>
+      <p class="lede">I study how AI systems make decisions—and how automated checks can overlook real mistakes. This work connects my background across sales, software building, and classroom teaching: clear rubrics, controlled test cases, and evidence you can inspect directly. Related engineering tools live on the <a class="text-link" href="/work/#agent-sandbox">Work page</a>; reflections on how teaching shapes my rubric design live on the <a class="text-link" href="/education/#educator-research">Education page</a>.</p>
+    </header>
+
+    <section class="section" id="published" aria-labelledby="published-title">
+      <div class="container">
+        <span class="section-label">Published Study</span>
+        <h2 class="section-title" id="published-title">Featured finding.</h2>
+        <div class="divider"></div>
+
+        <article class="featured-note" id="grant-check" aria-labelledby="grant-check-title">
+          <div class="featured-note-main">
+            <div class="featured-note-badges">
+              <span class="pill" data-tone="pass">Measured · Deterministic (12 checks)</span>
+              <span class="discipline-tag">15 December 2026</span>
+            </div>
+            <h3 class="featured-note-title" id="grant-check-title">When a keyword grader misses a false claim</h3>
+            <p class="featured-note-kind">Research Note 01 · AI Evaluation · Education &amp; Rubrics · Sales &amp; GTM</p>
+            <p class="featured-note-question">Can an ordinary meeting request hide an invented grant award from a keyword-based grader?</p>
+            <p class="featured-note-body">In a synthetic school district brief, the board approved submitting a grant application—not winning an award. Across twelve controlled edits of an email congratulating the district on winning, an unrelated scheduling phrase (“let me know when you have time”) suppressed the keyword check whenever both clauses shared a sentence. Moving the request into its own sentence caused the rule to catch every single violation.</p>
+            <div class="featured-note-actions">
+              <a class="btn btn-primary" href="/research/grant-check/">Read study &amp; try all 12 cases</a>
+              <a class="project-link" href="/research/data/grant-check-c05.json">Download recorded JSON</a>
+            </div>
+          </div>
+
+          <div class="featured-note-stats">
+            <div class="fn-stat-grid">
+              <div class="fn-stat">
+                <strong data-tone="fail">3 / 6</strong>
+                <span>Combined sentence caught</span>
+              </div>
+              <div class="fn-stat">
+                <strong data-tone="pass">6 / 6</strong>
+                <span>Separate sentences caught</span>
+              </div>
+              <div class="fn-stat fn-stat-wide">
+                <strong data-tone="pass">100% vs. 33.8%</strong>
+                <span>Validated LLM judge vs. keyword pre-screen recall (116 labeled items, 14 Dec 2026)</span>
+              </div>
+            </div>
+            <p class="fn-scope-note">Scope: twelve deterministic offline checks of a rule-based grader on one synthetic case—not live AI agent runs or an estimate of real-world failure rates.</p>
+          </div>
+        </article>
+
+        <!-- Additional future publications from /research/data/index.json render here automatically. -->
+        <div id="more-research" data-research-feed="research" data-exclude="grant-check" hidden></div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="standards" aria-labelledby="standards-title">
+      <div class="container">
+        <span class="section-label">Methodology &amp; Standards</span>
+        <h2 class="section-title" id="standards-title">How each study is checked and labeled.</h2>
+        <div class="divider"></div>
+        <div class="principles-grid">
+          <div class="principle-tile">
+            <h3>100% synthetic &amp; independent</h3>
+            <p>Every account, district brief, and example email is constructed synthetically. This research is independent and never uses customer records, employer data, or survey responses.</p>
+          </div>
+          <div class="principle-tile">
+            <h3>Explicit evidence labels</h3>
+            <p>Deterministic rule checks, live model validations, and full agent studies are labeled separately so small targeted audits are never confused with large-scale benchmarks.</p>
+          </div>
+          <div class="principle-tile">
+            <h3>Inspectable artifacts</h3>
+            <p>Published studies include their exact test inputs, recorded outputs, limitations, and interactive replays so reviewers can verify every claim firsthand.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section centered" aria-labelledby="research-contact-title">
+      <div class="container">
+        <h2 class="section-title" id="research-contact-title">Want to discuss this research?</h2>
+        <div class="divider"></div>
+        <p class="contact-actions"><a class="btn btn-primary" href="/#contact">Get in touch</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; <span id="footer-year">2026</span> Michael Steven Langer &nbsp;·&nbsp; Alexandria, Egypt</p>
+    <ul class="footer-links">
+      <li><a href="/work/">Work</a></li>
+      <li><a href="/research/">Research</a></li>
+      <li><a href="/about/">About</a></li>
+      <li><a href="/education/">Education</a></li>
+      <li><a href="/#contact">Contact</a></li>
+    </ul>
+  </footer>
+
+  <script src="/assets/js/research-index.js"></script>
+</body>
+</html>
