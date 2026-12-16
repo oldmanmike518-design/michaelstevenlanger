@@ -2,27 +2,63 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://mikeslanger.com/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://mikeslanger.com/work/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://mikeslanger.com/research/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://mikeslanger.com/research/grant-check/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://mikeslanger.com/research/not-observed/</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://mikeslanger.com/research/oral-defense/</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://mikeslanger.com/research/concurrent-transfers/</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://mikeslanger.com/research/inbox-replay/</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://mikeslanger.com/research/one-replacement/</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://mikeslanger.com/research/latency-under-load/</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://mikeslanger.com/research/heartbeat-activity/</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://mikeslanger.com/research/prompt-duel/</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://mikeslanger.com/research/prompt-pilot/</loc>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://mikeslanger.com/about/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://mikeslanger.com/education/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
   </url>
   <url>
     <loc>https://mikeslanger.com/education/share/</loc>

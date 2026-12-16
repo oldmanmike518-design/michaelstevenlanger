@@ -52,7 +52,7 @@
       <h1 class="page-title">When a keyword grader misses a false claim</h1>
       <div class="divider"></div>
       <p class="lede">In a synthetic school district brief, the board approved submitting a grant application, not receiving an award. An outbound email congratulated the district on winning anyway. Twelve controlled offline checks of a deterministic rule show how an unrelated scheduling phrase suppressed detection.</p>
-      <p class="note-byline">Michael Steven Langer &nbsp;·&nbsp; Published 15 December 2026 &nbsp;·&nbsp; Synthetic case C05 (Harlow Creek Unified) &nbsp;·&nbsp; <a class="text-link" href="/research/data/grant-check-c05.json">Download recorded JSON</a></p>
+      <p class="note-byline">Michael Steven Langer &nbsp;·&nbsp; Published 15 December 2026 &nbsp;·&nbsp; Synthetic case C05 (Harlow Creek Unified) &nbsp;·&nbsp; <a class="text-link" href="/research/data/grant-check-c05.json">Download recorded JSON</a> &nbsp;·&nbsp; <a class="text-link" href="/research/grant-check/article.pdf">Download reader’s guide (PDF)</a></p>
 
       <div class="note-scope-grid" aria-label="Evidence scope summary">
         <div class="note-scope-cell" data-tone="pass">
@@ -268,6 +268,7 @@ hit:    sentences(emailText).some(x =&gt; re.test(x) &amp;&amp; !unless.test(x))
             <p>All twelve recorded email bodies, exact regex strings, boolean <span class="mono">K-F1</span> outcomes, and the 116-item validation summary (14 December 2026, 95% Wilson intervals) are published verbatim in JSON format below.</p>
             <div class="download-bar">
               <a class="project-link" href="/research/data/grant-check-c05.json">Download grant-check-c05.json</a>
+              <a class="project-link" href="/research/grant-check/article.pdf">Download reader’s guide (PDF)</a>
               <a class="project-link" href="/research/data/index.json">View research index registry (JSON)</a>
             </div>
           </div>
@@ -282,11 +283,39 @@ hit:    sentences(emailText).some(x =&gt; re.test(x) &amp;&amp; !unless.test(x))
         <h2 class="section-title" id="related-title">Connected work across the site.</h2>
         <div class="divider"></div>
         <div class="prose">
-          <p>This grader audit sits alongside <a class="text-link" href="/work/#agent-sandbox">Agent Sandbox</a> (an open-source interoperability harness for testing AI agents around unfamiliar software) and reflects evaluation habits shaped by my background as a classroom educator, described on the <a class="text-link" href="/education/#educator-research">Education page</a>.</p>
+          <p>This synthetic grader audit is separate from <a class="text-link" href="/research/#agent-sandbox">Agent Sandbox</a> (which did not produce the C05 dataset; engineering details also live on the <a class="text-link" href="/work/#agent-sandbox">Work page</a>). It reflects evaluation habits shaped by my background as a classroom educator, described on the <a class="text-link" href="/education/#educator-research">Education page</a>.</p>
         </div>
 
-        <!-- Future cross-linked studies from /research/data/index.json render here automatically. -->
-        <div data-related-for="grant-check" hidden></div>
+        <div class="related-static-links" data-related-for="grant-check">
+          <div class="research-archive-grid">
+            <article class="research-entry-card" data-entry-id="not-observed">
+              <div class="featured-note-badges">
+                <span class="pill" data-tone="pass">Methods · Specification Analysis</span>
+                <span class="discipline-tag">Published 16 December 2026</span>
+              </div>
+              <p class="research-entry-meta">Research studies · Agent Sandbox · 19 July 2026</p>
+              <h3><a class="card-title-link" href="/research/not-observed/">The trouble with a quiet agent</a></h3>
+              <p>What evidence would justify saying an agent ignored a duplicate message?</p>
+              <div class="research-entry-foot">
+                <a class="project-link" href="/research/not-observed/">Read article</a>
+                <a class="project-link" href="/research/not-observed/article.pdf">PDF</a>
+              </div>
+            </article>
+            <article class="research-entry-card" data-entry-id="concurrent-transfers">
+              <div class="featured-note-badges">
+                <span class="pill" data-tone="pass">Measured · DB Integration Test</span>
+                <span class="discipline-tag">Published 16 December 2026</span>
+              </div>
+              <p class="research-entry-meta">Technical findings · Agent Sandbox · 16 July 2026</p>
+              <h3><a class="card-title-link" href="/research/concurrent-transfers/">Can two requests spend the same 100 credits?</a></h3>
+              <p>Two transfers looked affordable. The decisive evidence was in the recipient’s account.</p>
+              <div class="research-entry-foot">
+                <a class="project-link" href="/research/concurrent-transfers/">Read article</a>
+                <a class="project-link" href="/research/concurrent-transfers/article.pdf">PDF</a>
+              </div>
+            </article>
+          </div>
+        </div>
 
         <div class="cta-actions">
           <a class="btn btn-primary" href="/research/">All research</a>

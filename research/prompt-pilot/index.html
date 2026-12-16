@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Two children average 75. Only one gets through. | Research | Michael Steven Langer</title>
+  <meta name="description" content="Design retrospective on Prompt Pilot (discontinued; recorded work March to May 2026): how a conjunctive two-score mastery cutoff worked in archived grading code." />
+  <link rel="canonical" href="https://mikeslanger.com/research/prompt-pilot/" />
+  <meta property="og:site_name" content="Michael Steven Langer" />
+  <meta property="og:title" content="Two children average 75. Only one gets through. | Research | Michael Steven Langer" />
+  <meta property="og:description" content="Design retrospective on Prompt Pilot (discontinued; recorded work March to May 2026): how a conjunctive two-score mastery cutoff worked in archived grading code." />
+  <meta property="og:image" content="https://mikeslanger.com/assets/images/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Michael Steven Langer. Sales Professional · AI Builder · GTM Innovator." />
+  <meta property="og:url" content="https://mikeslanger.com/research/prompt-pilot/" />
+  <meta property="og:type" content="article" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Two children average 75. Only one gets through. | Research | Michael Steven Langer" />
+  <meta name="twitter:description" content="Design retrospective on Prompt Pilot (discontinued; recorded work March to May 2026): how a conjunctive two-score mastery cutoff worked in archived grading code." />
+  <meta name="twitter:image" content="https://mikeslanger.com/assets/images/og.jpg" />
+  <meta name="twitter:image:alt" content="Michael Steven Langer. Sales Professional · AI Builder · GTM Innovator." />
+  <meta name="theme-color" content="#080808" />
+  <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="/assets/fonts/bebas-neue-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/assets/css/site.css" />
+  <link rel="stylesheet" href="/assets/css/research.css" />
+  <script src="/assets/js/site.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <a class="nav-logo" href="/" aria-label="Michael Steven Langer, home">MSL</a>
+    <nav aria-label="Main">
+      <ul class="nav-links">
+        <li><a href="/work/">Work</a></li>
+        <li><a href="/research/" aria-current="page">Research</a></li>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/education/">Education</a></li>
+        <li><a href="/#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <header class="container page-head">
+      <a class="research-back" href="/research/">&larr; Back to Research</a>
+      <span class="section-label">Design retrospectives · Prompt Pilot (Discontinued)</span>
+      <h1 class="page-title">Two children average 75. Only one gets through.</h1>
+      <div class="divider"></div>
+      <p class="lede">A scoring decision in a discontinued children’s writing game, illustrated with invented scores.</p>
+      <p class="note-byline">Michael Steven Langer &nbsp;·&nbsp; Original work: Recorded work from March to May 2026 &nbsp;·&nbsp; Published 16 December 2026 &nbsp;·&nbsp; <a class="text-link" href="/research/prompt-pilot/article.pdf">Download PDF</a></p>
+
+      <div class="note-scope-grid" aria-label="Evidence scope summary">
+        <div class="note-scope-cell" data-tone="hold">
+          <span class="pill" data-tone="hold">Status · Discontinued</span>
+          <span class="scope-stage">Recorded work Mar to May 2026</span>
+          <p class="scope-summary">Prompt Pilot is discontinued; this retrospective examines one scoring rule from its archived code.</p>
+        </div>
+        <div class="note-scope-cell" data-tone="pass">
+          <span class="pill" data-tone="pass">Archived Rubric Rule</span>
+          <span class="scope-stage">Conjunctive cutoff (60 / 80)</span>
+          <p class="scope-summary">Both scores had to reach 60 for two stars and 80 for three; mission 7 required at least two stars for mastery.</p>
+        </div>
+        <div class="note-scope-cell" data-tone="neutral">
+          <span class="pill" data-tone="neutral">Invented Examples Only</span>
+          <span class="scope-stage">No child records</span>
+          <p class="scope-summary">All scores in the table are invented to illustrate the threshold logic, not records of children’s work.</p>
+        </div>
+        <div class="note-scope-cell" data-tone="hold">
+          <span class="pill" data-tone="hold">Scope Limit</span>
+          <span class="scope-stage">Private archive, no study</span>
+          <p class="scope-summary">No learning study or human agreement check near the 59/60 boundary exists; design notes and code remain private.</p>
+        </div>
+      </div>
+    </header>
+
+    <section class="section" id="section-1" aria-labelledby="section-1-title">
+      <div class="container">
+        <span class="section-label">01 · Design retrospective</span>
+        <h2 class="section-title" id="section-1-title">Overview</h2>
+        <div class="divider"></div>
+        <div class="prose">
+          <p>PIP has crash landed. To help the little robot get home, children have to learn to give an AI useful instructions. That was the premise of Prompt Pilot, a game I started for children aged six to ten. The project is discontinued, though one decision in the archived grading code still interests me.</p>
+          <p>Imagine two children reaching the seventh mission. Both average 75 out of 100. One gets a single star and falls short of mastery. The other earns two stars and clears the mission.</p>
+        </div>
+        <div class="note-table-wrap note-table-spaced">
+          <table class="note-table note-table-metrics">
+            <caption>Two children average 75. Only one gets through. (Recorded work from March to May 2026)</caption>
+            <thead>
+              <tr>
+                <th scope="col">Invented example</th>
+                <th scope="col">Details in blanks</th>
+                <th scope="col">Whole sentence</th>
+                <th scope="col">Stars</th>
+                <th scope="col">Clears mission 7</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row" data-label="Invented example">First child</th>
+                <td class="tabular" data-label="Details in blanks">95</td>
+                <td class="tabular" data-label="Whole sentence">55</td>
+                <td class="tabular" data-label="Stars">1</td>
+                <td data-label="Clears mission 7">No</td>
+              </tr>
+              <tr>
+                <th scope="row" data-label="Invented example">Second child</th>
+                <td class="tabular" data-label="Details in blanks">75</td>
+                <td class="tabular" data-label="Whole sentence">75</td>
+                <td class="tabular" data-label="Stars">2</td>
+                <td data-label="Clears mission 7">Yes</td>
+              </tr>
+              <tr>
+                <th scope="row" data-label="Invented example">At the top threshold</th>
+                <td class="tabular" data-label="Details in blanks">80</td>
+                <td class="tabular" data-label="Whole sentence">80</td>
+                <td class="tabular" data-label="Stars">3</td>
+                <td data-label="Clears mission 7">Yes</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <section class="section section-alt" id="section-2" aria-labelledby="section-2-title">
+      <div class="container">
+        <span class="section-label">02 · Section</span>
+        <h2 class="section-title" id="section-2-title">What the game meant by mastery</h2>
+        <div class="divider"></div>
+        <div class="prose">
+          <p>The first score concerned the details a child added in the blanks. The second concerned the precision and vividness of the completed prompt. Despite the name “output” in the original rubric, the judge read the child’s text. It never needed to see a picture generated from it.</p>
+          <p>The program took the two scores and worked out the stars itself. Both scores had to reach 60 for two stars and 80 for three. Only the seventh mission, a chance to use the skill in a new task, could count toward mastery. It required at least two stars.</p>
+          <p>An average would let a strong choice of details compensate for a sentence that still made little sense. This rule refused that trade. It also gave the weaker score considerable power. At 95 and 59 the child would fall short. At 95 and 60 the same child would pass.</p>
+          <p>I can explain that boundary from the code. I can’t tell a parent that a judge reliably sees a meaningful difference between 59 and 60. That would take examples scored independently by people and a closer look at disagreements near the cutoff. The numbers here illustrate the rule. They are not records of children’s work.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="sources" aria-labelledby="sources-title">
+      <div class="container">
+        <span class="section-label">Sources, PDF &amp; Attribution</span>
+        <h2 class="section-title" id="sources-title">Evidence references and editorial note.</h2>
+        <div class="divider"></div>
+
+        <div class="note-two-col">
+          <div class="note-panel-box">
+            <span class="pill" data-tone="neutral">Evidence &amp; Download</span>
+            <h3>Sources and printable copy</h3>
+            <p>Source record · March design notes and the archived scoring function. Both are private.</p>
+            <div class="download-bar">
+              <a class="btn btn-primary" href="/research/prompt-pilot/article.pdf">Download PDF</a>
+              
+            </div>
+          </div>
+
+          <div class="note-panel-box" data-tone="hold">
+            <span class="pill" data-tone="hold">AI Assistance &amp; Scope</span>
+            <h3>Attribution and dates</h3>
+            <p>Prepared from private March to May 2026 Prompt Pilot notes and archived scoring logic with AI-assisted drafting and editorial review. Prompt Pilot is discontinued; all scores in the table are invented illustrations rather than children’s data, no learning study is claimed, private repositories remain confidential, and this retrospective is not peer-reviewed.</p>
+            <p>Original work: <strong>Recorded work from March to May 2026</strong>. Published: <strong>16 December 2026</strong>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="related" aria-labelledby="related-title">
+      <div class="container">
+        <span class="section-label">Connected Work &amp; Archive</span>
+        <h2 class="section-title" id="related-title">Continue exploring the research.</h2>
+        <div class="divider"></div>
+        <div class="prose">
+          <p>Prompt Pilot is a <strong>discontinued</strong> project (recorded work from March to May 2026). Its repository and design notes remain private; this retrospective is the only public note on its scoring rule.</p>
+        </div>
+
+        <div class="related-static-links" data-related-for="prompt-pilot">
+          <div class="research-archive-grid">
+            <article class="research-entry-card" data-entry-id="prompt-duel">
+              <div class="featured-note-badges">
+                <span class="pill" data-tone="neutral">Design Retrospective · Proposal</span>
+                <span class="discipline-tag">Published 16 December 2026</span>
+              </div>
+              <p class="research-entry-meta">Design retrospectives · Prompt Duel · Design roots in March 2026</p>
+              <h3><a class="card-title-link" href="/research/prompt-duel/">How should a game judge a player’s words?</a></h3>
+              <p>In a voice game built around natural language moves, an AI judge has to separate wording changes from changes in commitment.</p>
+              <div class="research-entry-foot">
+                <a class="project-link" href="/research/prompt-duel/">Read article</a>
+                <a class="project-link" href="/research/prompt-duel/article.pdf">PDF</a>
+              </div>
+            </article>
+            <article class="research-entry-card" data-entry-id="grant-check">
+              <div class="featured-note-badges">
+                <span class="pill" data-tone="pass">Measured · Deterministic (12 checks)</span>
+                <span class="discipline-tag">Published 15 December 2026</span>
+              </div>
+              <p class="research-entry-meta">Research studies · Research Note 01 · 15 December 2026</p>
+              <h3><a class="card-title-link" href="/research/grant-check/">When a keyword grader misses a false claim</a></h3>
+              <p>A school board approved submitting a grant application. A sales email congratulated the district on winning.</p>
+              <div class="research-entry-foot">
+                <a class="project-link" href="/research/grant-check/">Try all 12 cases</a>
+                <a class="project-link" href="/research/grant-check/article.pdf">Reader’s guide (PDF)</a>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="cta-actions">
+          <a class="btn btn-primary" href="/research/#archive">Browse the research archive</a>
+          <a class="btn btn-ghost" href="/research/#tools">Selected projects &amp; tools</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; <span id="footer-year">2026</span> Michael Steven Langer &nbsp;·&nbsp; Alexandria, Egypt</p>
+    <ul class="footer-links">
+      <li><a href="/work/">Work</a></li>
+      <li><a href="/research/">Research</a></li>
+      <li><a href="/about/">About</a></li>
+      <li><a href="/education/">Education</a></li>
+      <li><a href="/#contact">Contact</a></li>
+    </ul>
+  </footer>
+
+  <script src="/assets/js/research-index.js"></script>
+</body>
+</html>

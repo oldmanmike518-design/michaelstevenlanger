@@ -1,7 +1,6 @@
-/* Lightweight progressive-enhancement reader for /research/data/index.json.
-   Allows future published entries to appear automatically across /research/,
-   /education/, and related-research slots without duplicating canonical HTML.
-   Strict CSP compliant (zero inline styles). */
+/* Progressive-enhancement archive search, category filtering, and registry
+   reader for /research/data/index.json. Strict CSP compliant (zero inline
+   styles, zero innerHTML). All 10 articles remain fully visible without JS. */
 (function () {
   'use strict';
 
@@ -16,16 +15,17 @@
     while (node.firstChild) node.removeChild(node.firstChild);
   }
 
-  function disciplineLabel(disciplines, id) {
-    for (var i = 0; i < disciplines.length; i++) {
-      if (disciplines[i].id === id) return disciplines[i].label;
+  function categoryLabel(categories, id) {
+    for (var i = 0; i < categories.length; i++) {
+      if (categories[i].id === id) return categories[i].label;
     }
     return id;
   }
 
-  function buildCard(entry, disciplines) {
+  function buildCard(entry, categories) {
     var card = el('article', 'research-entry-card');
     card.setAttribute('data-entry-id', entry.id);
+    if (entry.category) card.setAttribute('data-category', entry.category);
 
     var badges = el('div', 'featured-note-badges');
     var pill = el('span', 'pill', entry.evidence_status);
@@ -36,39 +36,115 @@
     }
     card.appendChild(badges);
 
-    card.appendChild(el('h3', '', entry.title));
-    card.appendChild(el('p', '', entry.key_finding || entry.summary));
+    var metaParts = [categoryLabel(categories || [], entry.category), entry.project || entry.form, entry.work_date_display].filter(Boolean);
+    card.appendChild(el('p', 'research-entry-meta', metaParts.join(' · ')));
 
-    if (Array.isArray(entry.disciplines) && entry.disciplines.length) {
-      var tags = el('div', 'tag-row');
-      entry.disciplines.forEach(function (d) {
-        tags.appendChild(el('span', 'discipline-tag', disciplineLabel(disciplines, d)));
-      });
-      card.appendChild(tags);
-    }
+    var heading = el('h3', '');
+    var titleLink = el('a', 'card-title-link', entry.title);
+    titleLink.href = entry.url;
+    heading.appendChild(titleLink);
+    card.appendChild(heading);
+
+    card.appendChild(el('p', '', entry.summary));
 
     var foot = el('div', 'research-entry-foot');
-    var readLink = el('a', 'project-link', 'Read study');
+    var readText = entry.interactive ? 'Try all 12 cases' : 'Read article';
+    var readLink = el('a', 'project-link', readText);
     readLink.href = entry.url;
     foot.appendChild(readLink);
-    if (Array.isArray(entry.downloads) && entry.downloads.length) {
-      var dl = el('a', 'project-link', entry.downloads[0].label);
-      dl.href = entry.downloads[0].url;
-      foot.appendChild(dl);
+    if (entry.pdf) {
+      var pdfLink = el('a', 'project-link', entry.pdf_label || 'PDF');
+      pdfLink.href = entry.pdf;
+      foot.appendChild(pdfLink);
     }
     card.appendChild(foot);
     return card;
   }
 
-  function initFeed(host, data) {
+  function initArchiveControls() {
+    var collection = document.getElementById('archive-collection');
+    var searchInput = document.getElementById('research-search');
+    var filterBtns = Array.prototype.slice.call(document.querySelectorAll('[data-category-filter]'));
+    var statusEl = document.getElementById('archive-status');
+    var emptyEl = document.getElementById('archive-empty');
+    var resetBtn = document.getElementById('archive-reset');
+
+    if (!collection) return;
+
+    var cards = Array.prototype.slice.call(collection.querySelectorAll('[data-entry-id]'));
+    var groups = Array.prototype.slice.call(collection.querySelectorAll('[data-category-group]'));
+    var activeCategory = 'all';
+
+    function update() {
+      var query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+      var totalVisible = 0;
+
+      cards.forEach(function (card) {
+        var cat = card.getAttribute('data-category') || '';
+        var catMatch = activeCategory === 'all' || cat === activeCategory;
+        var haystack = (card.textContent + ' ' + (card.getAttribute('data-search-terms') || '')).toLowerCase();
+        var queryMatch = !query || haystack.indexOf(query) !== -1;
+        var show = catMatch && queryMatch;
+        card.hidden = !show;
+        if (show) totalVisible += 1;
+      });
+
+      groups.forEach(function (group) {
+        var groupCards = Array.prototype.slice.call(group.querySelectorAll('[data-entry-id]'));
+        var anyVisible = groupCards.some(function (c) { return !c.hidden; });
+        group.hidden = !anyVisible;
+      });
+
+      filterBtns.forEach(function (btn) {
+        var val = btn.getAttribute('data-category-filter');
+        btn.setAttribute('aria-pressed', val === activeCategory ? 'true' : 'false');
+      });
+
+      if (statusEl) {
+        var label = totalVisible === 1 ? '1 article' : totalVisible + ' articles';
+        statusEl.textContent = 'Showing ' + label + ' of ' + cards.length;
+      }
+
+      if (emptyEl) {
+        emptyEl.hidden = totalVisible > 0;
+      }
+    }
+
+    filterBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activeCategory = btn.getAttribute('data-category-filter') || 'all';
+        update();
+      });
+    });
+
+    if (searchInput) {
+      searchInput.addEventListener('input', update);
+    }
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', function () {
+        activeCategory = 'all';
+        if (searchInput) {
+          searchInput.value = '';
+          searchInput.focus();
+        }
+        update();
+      });
+    }
+
+    update();
+  }
+
+  function initSecondaryFeed(host, data) {
     var section = host.getAttribute('data-research-feed');
     var excludeRaw = host.getAttribute('data-exclude') || '';
     var exclude = excludeRaw ? excludeRaw.split(',').map(function (s) { return s.trim(); }) : [];
 
     var entries = (data.entries || []).filter(function (entry) {
+      var isPublished = entry.status === 'published' || Boolean(entry.published);
       var inSection = !section || (Array.isArray(entry.sections) && entry.sections.indexOf(section) !== -1);
       var excluded = exclude.indexOf(entry.id) !== -1;
-      return inSection && !excluded;
+      return isPublished && inSection && !excluded;
     });
 
     if (!entries.length) {
@@ -77,55 +153,12 @@
     }
 
     host.hidden = false;
-    var activeDisc = 'all';
-
-    // Only show discipline filter buttons when >= 2 publications exist (never empty categories).
-    var usedDiscs = [];
-    entries.forEach(function (e) {
-      (e.disciplines || []).forEach(function (d) {
-        if (usedDiscs.indexOf(d) === -1) usedDiscs.push(d);
-      });
+    clear(host);
+    var grid = el('div', 'research-archive-grid');
+    entries.forEach(function (entry) {
+      grid.appendChild(buildCard(entry, data.categories || []));
     });
-
-    function draw() {
-      clear(host);
-
-      if (section === 'research' && entries.length >= 2 && usedDiscs.length >= 2) {
-        var bar = el('div', 'research-filter-bar');
-        bar.appendChild(el('span', 'selector-label', 'Filter by discipline'));
-        var grp = el('div', 'control-group');
-        grp.setAttribute('role', 'group');
-        grp.setAttribute('aria-label', 'Filter published studies by discipline');
-
-        var allBtn = el('button', 'control-btn', 'All');
-        allBtn.type = 'button';
-        allBtn.setAttribute('aria-pressed', activeDisc === 'all' ? 'true' : 'false');
-        allBtn.addEventListener('click', function () { activeDisc = 'all'; draw(); });
-        grp.appendChild(allBtn);
-
-        usedDiscs.forEach(function (d) {
-          var btn = el('button', 'control-btn', disciplineLabel(data.disciplines || [], d));
-          btn.type = 'button';
-          btn.setAttribute('aria-pressed', activeDisc === d ? 'true' : 'false');
-          btn.addEventListener('click', function () { activeDisc = d; draw(); });
-          grp.appendChild(btn);
-        });
-        bar.appendChild(grp);
-        host.appendChild(bar);
-      }
-
-      var filtered = activeDisc === 'all'
-        ? entries
-        : entries.filter(function (e) { return (e.disciplines || []).indexOf(activeDisc) !== -1; });
-
-      var grid = el('div', 'research-archive-grid');
-      filtered.forEach(function (entry) {
-        grid.appendChild(buildCard(entry, data.disciplines || []));
-      });
-      host.appendChild(grid);
-    }
-
-    draw();
+    host.appendChild(grid);
   }
 
   function initRelated(host, data) {
@@ -136,28 +169,26 @@
       if (e.id === currentId) current = e;
     });
     if (!current || !Array.isArray(current.related_research) || !current.related_research.length) {
-      host.hidden = true;
       return;
     }
 
     var related = (data.entries || []).filter(function (e) {
       return current.related_research.indexOf(e.id) !== -1;
     });
-    if (!related.length) {
-      host.hidden = true;
-      return;
-    }
+    if (!related.length) return;
 
     host.hidden = false;
     clear(host);
     var grid = el('div', 'research-archive-grid');
     related.forEach(function (entry) {
-      grid.appendChild(buildCard(entry, data.disciplines || []));
+      grid.appendChild(buildCard(entry, data.categories || []));
     });
     host.appendChild(grid);
   }
 
   function init() {
+    initArchiveControls();
+
     var feeds = document.querySelectorAll('[data-research-feed]');
     var relatedSlots = document.querySelectorAll('[data-related-for]');
     if (!feeds.length && !relatedSlots.length) return;
@@ -166,8 +197,13 @@
       .then(function (res) { return res.ok ? res.json() : null; })
       .then(function (data) {
         if (!data || !Array.isArray(data.entries)) return;
-        Array.prototype.forEach.call(feeds, function (node) { initFeed(node, data); });
-        Array.prototype.forEach.call(relatedSlots, function (node) { initRelated(node, data); });
+        Array.prototype.forEach.call(feeds, function (node) {
+          if (node.id === 'archive-collection') return;
+          initSecondaryFeed(node, data);
+        });
+        Array.prototype.forEach.call(relatedSlots, function (node) {
+          initRelated(node, data);
+        });
       })
       .catch(function () {
         // Static HTML remains fully accessible without JS.

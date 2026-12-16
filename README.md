@@ -8,10 +8,11 @@ Live site: https://mikeslanger.com/
 
 | URL | File | What it is |
 | --- | --- | --- |
-| `/` | `index.html` | Hero with decorative WebGL globe, Selected Work, featured Research finding, About brief, and Contact |
-| `/work/` | `work/index.html` | Case studies (Prompt Duel, Agent Sandbox), internal Swivl note, and Prototypes & creative work |
-| `/research/` | `research/index.html` | Independent AI evaluation research hub featuring published findings and methodological standards |
-| `/research/grant-check/` | `research/grant-check/index.html` | Research Note 01: deterministic 12-case grader audit on synthetic case C05 with interactive replay and recorded JSON |
+| `/` | `index.html` | Hero with decorative WebGL globe, Selected Work connected to research, rotating 3-item editorial Research selection, built tools strip, About brief, and Contact |
+| `/work/` | `work/index.html` | Case studies (Prompt Duel, Agent Sandbox), internal Swivl note, and Prototypes & creative work linked to related research |
+| `/research/` | `research/index.html` | Independent AI evaluation research hub: Exploring applied AI since 2023, Some of the tools I’ve built, searchable Research archive across 3 categories with downloadable PDFs, Selected milestones from 2023 to 2026, and AI assistance attribution |
+| `/research/grant-check/` | `research/grant-check/index.html` | Research Note 01 (published 15 December 2026): deterministic 12-case grader audit on synthetic case C05 with interactive replay, recorded JSON, and Reader’s guide PDF |
+| `/research/<slug>/` | `research/<slug>/index.html` | Nine individual published reading pages and downloadable PDFs (`not-observed`, `oral-defense`, `concurrent-transfers`, `inbox-replay`, `one-replacement`, `latency-under-load`, `heartbeat-activity`, `prompt-duel`, `prompt-pilot`) |
 | `/about/` | `about/index.html` | Background (sales, software building, prior teaching) and interactive travel map |
 | `/education/` | `education/index.html` | Educator survey introduction, Swivl affiliation disclosure, and bridge connecting teaching background with independent AI research |
 | `/education/share/` | `education/share/index.html` | Educator survey embedded from Tally |
@@ -26,9 +27,18 @@ index.html
 work/index.html
 research/
   index.html
-  grant-check/index.html
+  grant-check/                Research Note 01 (index.html + article.pdf Reader’s guide)
+  not-observed/               Methods note (index.html + article.pdf)
+  oral-defense/               Worked example (index.html + article.pdf)
+  concurrent-transfers/       Database test (index.html + article.pdf)
+  inbox-replay/               Field log (index.html + article.pdf)
+  one-replacement/            Test design (index.html + article.pdf)
+  latency-under-load/         Measurement report (index.html + article.pdf)
+  heartbeat-activity/         Field observation (index.html + article.pdf)
+  prompt-duel/                Design retrospective (index.html + article.pdf)
+  prompt-pilot/               Design retrospective, discontinued (index.html + article.pdf)
   data/
-    index.json                centralized canonical registry of published studies
+    index.json                centralized canonical registry of all 10 research articles
     grant-check-c05.json      recorded 12-case deterministic dataset for Research Note 01
 about/index.html
 education/
@@ -48,8 +58,9 @@ assets/
   js/
     site.js                   shared behavior: header state, fade in, email, cursor trail, legacy hash redirects
     hero-globe.js             decorative hero globe (home)
+    home-research.js          rotating editorial research selector (home)
     travel-map.js             interactive travel map (about)
-    research-index.js         progressive-enhancement reader for research/data/index.json
+    research-index.js         archive search, category filtering, and research/data/index.json reader
     grant-check.js            interactive 12-case replay workbench for /research/grant-check/
     vendor/
       three.min.js            Three.js r134, unmodified, with its license

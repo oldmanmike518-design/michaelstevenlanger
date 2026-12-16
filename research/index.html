@@ -5,11 +5,11 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Research | Michael Steven Langer</title>
-  <meta name="description" content="Independent research by Michael Steven Langer on how AI agents make decisions and where automated graders miss real mistakes. Synthetic, reproducible studies with inspectable data." />
+  <meta name="description" content="Independent AI evaluation research and selected experimental software by Michael Steven Langer. Exploring applied AI since 2023, with ten articles across Research studies, Technical findings, and Design retrospectives." />
   <link rel="canonical" href="https://mikeslanger.com/research/" />
   <meta property="og:site_name" content="Michael Steven Langer" />
   <meta property="og:title" content="Research | Michael Steven Langer" />
-  <meta property="og:description" content="Independent research on how AI agents make decisions and where automated graders miss real mistakes. Synthetic, reproducible studies with inspectable data." />
+  <meta property="og:description" content="Exploring applied AI since 2023: experimental software, ten articles across Research studies, Technical findings, and Design retrospectives, with downloadable PDFs and archived evidence." />
   <meta property="og:image" content="https://mikeslanger.com/assets/images/og.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -18,7 +18,7 @@
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Research | Michael Steven Langer" />
-  <meta name="twitter:description" content="Independent research on how AI agents make decisions and where automated graders miss real mistakes. Synthetic, reproducible studies with inspectable data." />
+  <meta name="twitter:description" content="Exploring applied AI since 2023: experimental software, ten articles across Research studies, Technical findings, and Design retrospectives, with downloadable PDFs and archived evidence." />
   <meta name="twitter:image" content="https://mikeslanger.com/assets/images/og.jpg" />
   <meta name="twitter:image:alt" content="Michael Steven Langer. Sales Professional · AI Builder · GTM Innovator." />
   <meta name="theme-color" content="#080808" />
@@ -50,72 +50,458 @@
       <span class="section-label">Research</span>
       <h1 class="page-title research-hub-title">Independent AI Evaluation Research</h1>
       <div class="divider"></div>
-      <p class="lede">I study how AI systems make decisions and how automated checks can overlook real mistakes. This work connects my background across sales, software building, and classroom teaching: clear rubrics, controlled test cases, and evidence you can inspect directly. Related engineering tools live on the <a class="text-link" href="/work/#agent-sandbox">Work page</a>; reflections on how teaching shapes my rubric design live on the <a class="text-link" href="/education/#educator-research">Education page</a>.</p>
+      <div class="hub-intro">
+        <p>My first experience with generative AI came in 2023 while I was teaching in Egypt. ChatGPT wasn’t officially available here yet, so I accessed it through Telegram bots to help write student reports and prepare lesson plans.</p>
+        <p>By 2025, I was spending considerably more time experimenting with AI, developing structured prompts and beginning to build tools of my own. I became increasingly interested in understanding why these systems behave the way they do, where they fail and how their performance can be measured.</p>
+        <p>Today, I build experimental software, investigate AI behavior and document findings from the systems I develop.</p>
+      </div>
+      <p class="hub-since">Exploring applied AI since 2023 &nbsp;·&nbsp; <a class="text-link" href="#archive">Research archive</a> &nbsp;·&nbsp; <a class="text-link" href="#history">Selected milestones</a> &nbsp;·&nbsp; <a class="text-link" href="/education/#educator-research">Teaching and rubrics context</a></p>
     </header>
 
-    <section class="section" id="published" aria-labelledby="published-title">
+    <!-- 1. Some of the tools I've built -->
+    <section class="section" id="tools" aria-labelledby="tools-title">
       <div class="container">
-        <span class="section-label">Published Study</span>
-        <h2 class="section-title" id="published-title">Featured finding.</h2>
+        <span class="section-label">Some of the tools I’ve built</span>
+        <h2 class="section-title" id="tools-title">Selected projects and experimental software.</h2>
         <div class="divider"></div>
 
-        <article class="featured-note" id="grant-check" aria-labelledby="grant-check-title">
-          <div class="featured-note-main">
+        <div class="tools-stack">
+          <article class="tool-card tool-card-primary" id="agent-sandbox" aria-labelledby="agent-sandbox-heading">
             <div class="featured-note-badges">
-              <span class="pill" data-tone="pass">Measured · Deterministic (12 checks)</span>
-              <span class="discipline-tag">15 December 2026</span>
+              <span class="pill" data-tone="pass">Experimental public alpha · Draft specification</span>
+              <span class="discipline-tag">Project started March 2026</span>
+              <span class="discipline-tag">Open source · MIT</span>
             </div>
-            <h3 class="featured-note-title" id="grant-check-title">When a keyword grader misses a false claim</h3>
-            <p class="featured-note-kind">Research Note 01 · AI Evaluation · Education &amp; Rubrics · Sales &amp; GTM</p>
-            <p class="featured-note-question">Can an ordinary meeting request hide an invented grant award from a keyword-based grader?</p>
-            <p class="featured-note-body">In a synthetic school district brief, the board approved submitting a grant application, not winning an award. Across twelve controlled edits of an email congratulating the district on winning, an unrelated scheduling phrase (“let me know when you have time”) suppressed the keyword check whenever both clauses shared a sentence. Moving the request into its own sentence caused the rule to catch every single violation.</p>
-            <div class="featured-note-actions">
-              <a class="btn btn-primary" href="/research/grant-check/">Read study &amp; try all 12 cases</a>
-              <a class="project-link" href="/research/data/grant-check-c05.json">Download recorded JSON</a>
+            <div class="tool-card-head">
+              <h3 class="tool-card-title" id="agent-sandbox-heading">Agent Sandbox</h3>
             </div>
-          </div>
+            <p class="tool-card-body">I built an open-source service that lets an agent interact with a test partner over a public API. Eight checks cover tasks such as finding another agent, reading new messages in order and handling a repeated message. The report distinguishes a failed check from one the service never got a chance to observe.</p>
+            <div class="tool-card-links">
+              <a class="btn btn-primary" href="https://agent-sandbox-xvx2.onrender.com/" target="_blank" rel="noopener noreferrer">Open Agent Sandbox<span class="sr-only"> (opens in a new tab)</span></a>
+              <a class="project-link" href="https://github.com/oldmanmike518-design/agent-sandbox" target="_blank" rel="noopener noreferrer">View source<span class="sr-only">: Agent Sandbox</span><span class="sr-only"> (opens in a new tab)</span></a>
+              <a class="project-link" href="https://github.com/oldmanmike518-design/agent-sandbox/blob/main/docs/INTEROP_SPEC.md" target="_blank" rel="noopener noreferrer">Read the eight checks<span class="sr-only">: Agent Sandbox specification</span><span class="sr-only"> (opens in a new tab)</span></a>
+              <a class="project-link" href="/work/#agent-sandbox">How I built it<span class="sr-only">: Agent Sandbox case study</span></a>
+              <a class="project-link" href="#technical-findings">Six Agent Sandbox notes</a>
+            </div>
+          </article>
 
-          <div class="featured-note-stats">
-            <div class="fn-stat-grid">
-              <div class="fn-stat">
-                <strong data-tone="fail">3 / 6</strong>
-                <span>Combined sentence caught</span>
+          <div class="tools-secondary-grid">
+            <article class="tool-card tool-card-secondary" id="prompt-duel-tool" aria-labelledby="prompt-duel-tool-heading">
+              <div class="featured-note-badges">
+                <span class="pill" data-tone="pass">Live product</span>
+                <span class="discipline-tag">Design roots March 2026</span>
               </div>
-              <div class="fn-stat">
-                <strong data-tone="pass">6 / 6</strong>
-                <span>Separate sentences caught</span>
+              <div class="tool-card-head">
+                <h3 class="tool-card-title" id="prompt-duel-tool-heading">Prompt Duel</h3>
               </div>
-              <div class="fn-stat fn-stat-wide">
-                <strong data-tone="pass">100% vs. 33.8%</strong>
-                <span>Validated LLM judge vs. keyword pre-screen recall (116 labeled items, 14 Dec 2026)</span>
+              <p class="tool-card-body">A voice game built around natural language persuasion against AI opponents and an AI judge. Source code is private.</p>
+              <div class="tool-card-links">
+                <a class="project-link" href="https://promptduelai.com/v2/" target="_blank" rel="noopener noreferrer">Play Prompt Duel<span class="sr-only"> (opens in a new tab)</span></a>
+                <a class="project-link" href="/work/#prompt-duel">Case study</a>
+                <a class="project-link" href="/research/prompt-duel/">Read retrospective</a>
               </div>
-            </div>
-            <p class="fn-scope-note">Scope: twelve deterministic offline checks of a rule-based grader on one synthetic case, not live AI agent runs or an estimate of real-world failure rates.</p>
-          </div>
-        </article>
+            </article>
 
-        <!-- Additional future publications from /research/data/index.json render here automatically. -->
-        <div id="more-research" data-research-feed="research" data-exclude="grant-check" hidden></div>
+            <article class="tool-card tool-card-secondary" id="paper-argument-stress-tester" aria-labelledby="past-heading">
+              <div class="featured-note-badges">
+                <span class="pill" data-tone="neutral">Writing aid · Experimental</span>
+                <span class="discipline-tag">Built May 2026</span>
+              </div>
+              <div class="tool-card-head">
+                <h3 class="tool-card-title" id="past-heading">Paper Argument Stress Tester</h3>
+              </div>
+              <p class="tool-card-body">A writing tool with separate modes for compiling notes, severity-scored critique, real-time Defense Arena feedback, and mock oral defense practice. Its AI features are experimental.</p>
+              <div class="tool-card-links">
+                <a class="project-link" href="https://paper-stress-tester-production.up.railway.app/" target="_blank" rel="noopener noreferrer">Public prototype<span class="sr-only">: Paper Argument Stress Tester (opens in a new tab)</span></a>
+                <a class="project-link" href="/work/#paper-argument-stress-tester">Project details</a>
+                <a class="project-link" href="/research/oral-defense/">Worked example</a>
+              </div>
+            </article>
+
+            <article class="tool-card tool-card-secondary" id="prompt-pilot-tool" aria-labelledby="prompt-pilot-tool-heading">
+              <div class="featured-note-badges">
+                <span class="pill" data-tone="hold">Discontinued</span>
+                <span class="discipline-tag">Recorded work Mar to May 2026</span>
+              </div>
+              <div class="tool-card-head">
+                <h3 class="tool-card-title" id="prompt-pilot-tool-heading">Prompt Pilot</h3>
+              </div>
+              <p class="tool-card-body">A discontinued children’s prompt-engineering game with recorded work from March to May 2026. Repository and design notes remain private.</p>
+              <div class="tool-card-links">
+                <a class="project-link" href="/research/prompt-pilot/">Read retrospective</a>
+              </div>
+            </article>
+          </div>
+        </div>
       </div>
     </section>
 
+    <!-- 2. Research archive -->
+    <section class="section section-alt" id="archive" aria-labelledby="archive-title">
+      <div class="container">
+        <span class="section-label">Research archive</span>
+        <h2 class="section-title" id="archive-title">Research studies, technical findings, and retrospectives.</h2>
+        <div class="divider"></div>
+        <p class="lede">Ten selected articles organized by form. Each entry has its own reading page, evidence references, downloadable PDF, original work date, and publication date.</p>
+
+        <!-- Search & Category Filter (Progressive Enhancement) -->
+        <div class="archive-controls js-only" aria-label="Search and filter research archive">
+          <div class="archive-search-row">
+            <label class="selector-label" for="research-search">Search by title, project, or topic</label>
+            <input id="research-search" class="research-search-input" type="search" placeholder="Try Prompt Duel, credits, inbox, latency, rubric, or quiet agent" autocomplete="off" />
+          </div>
+          <div class="archive-status-row">
+            <div class="control-group" role="group" aria-label="Filter archive by category">
+              <button type="button" class="control-btn" data-category-filter="all" aria-pressed="true">All (10)</button>
+              <button type="button" class="control-btn" data-category-filter="research-studies" aria-pressed="false">Research studies (3)</button>
+              <button type="button" class="control-btn" data-category-filter="technical-findings" aria-pressed="false">Technical findings (5)</button>
+              <button type="button" class="control-btn" data-category-filter="design-retrospectives" aria-pressed="false">Design retrospectives (2)</button>
+            </div>
+            <p id="archive-status" class="archive-status-text" role="status" aria-live="polite">Showing 10 articles of 10</p>
+          </div>
+        </div>
+
+        <div id="archive-collection" data-research-feed="research">
+          <!-- Category 1: Research studies (3) -->
+          <div class="archive-category" id="research-studies" data-category-group="research-studies">
+            <div class="archive-category-head">
+              <h3 class="archive-category-title">1. Research studies</h3>
+              <p class="archive-category-note">Evaluation audits, scoring methods, and worked examples (3 articles)</p>
+            </div>
+
+            <div class="archive-grid">
+              <article class="research-entry-card" id="grant-check" data-entry-id="grant-check" data-category="research-studies" data-search-terms="grant check research note 01 keyword grader regex synthetic education rubric email C05" aria-labelledby="card-grant-check-title">
+                <div class="featured-note-badges">
+                  <span class="pill" data-tone="pass">Measured · Deterministic (12 checks)</span>
+                  <span class="discipline-tag">Published 15 December 2026</span>
+                </div>
+                <p class="research-entry-meta">Research Note 01 · Grant Check · Interactive study</p>
+                <h3 id="card-grant-check-title"><a class="card-title-link" href="/research/grant-check/">When a keyword grader misses a false claim</a></h3>
+                <p>A school board approved submitting a grant application. A sales email congratulated the district on winning. In 12 controlled examples, a keyword check caught the false claim in three of six emails when the scheduling request shared its sentence, and all six when it stood alone.</p>
+                <p class="research-entry-dates">Original work: 15 December 2026</p>
+                <div class="research-entry-foot">
+                  <a class="project-link" href="/research/grant-check/">Try all 12 cases</a>
+                  <a class="project-link" href="/research/data/grant-check-c05.json">JSON</a>
+                  <a class="project-link" href="/research/grant-check/article.pdf">Reader’s guide (PDF)</a>
+                </div>
+              </article>
+
+              <article class="research-entry-card" id="not-observed" data-entry-id="not-observed" data-category="research-studies" data-search-terms="agent sandbox methods note quiet agent not observed duplicate delivery verifier denominator pass rate" aria-labelledby="card-not-observed-title">
+                <div class="featured-note-badges">
+                  <span class="pill" data-tone="pass">Methods · Specification Analysis</span>
+                  <span class="discipline-tag">Published 16 December 2026</span>
+                </div>
+                <p class="research-entry-meta">Methods note · Agent Sandbox</p>
+                <h3 id="card-not-observed-title"><a class="card-title-link" href="/research/not-observed/">The trouble with a quiet agent</a></h3>
+                <p>What evidence would justify saying an agent ignored a duplicate message? Examines why silent agents must be scored Not observed rather than Pass.</p>
+                <p class="research-entry-dates">Original work: 19 July 2026</p>
+                <div class="research-entry-foot">
+                  <a class="project-link" href="/research/not-observed/">Read article</a>
+                  <a class="project-link" href="/research/not-observed/article.pdf">PDF</a>
+                </div>
+              </article>
+
+              <article class="research-entry-card" id="oral-defense" data-entry-id="oral-defense" data-category="research-studies" data-search-terms="paper argument stress tester worked example oral defense viva simulator defense arena verb causal claim examiner" aria-labelledby="card-oral-defense-title">
+                <div class="featured-note-badges">
+                  <span class="pill" data-tone="neutral">Worked Example · Editorial Illustration</span>
+                  <span class="discipline-tag">Published 16 December 2026</span>
+                </div>
+                <p class="research-entry-meta">Worked example · Paper Argument Stress Tester</p>
+                <h3 id="card-oral-defense-title"><a class="card-title-link" href="/research/oral-defense/">One verb too far</a></h3>
+                <p>A mock oral defense of one sentence that makes a larger claim than its evidence allows.</p>
+                <p class="research-entry-dates">Original work: Prototype built in May 2026</p>
+                <div class="research-entry-foot">
+                  <a class="project-link" href="/research/oral-defense/">Read article</a>
+                  <a class="project-link" href="/research/oral-defense/article.pdf">PDF</a>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- Category 2: Technical findings (5) -->
+          <div class="archive-category" id="technical-findings" data-category-group="technical-findings">
+            <div class="archive-category-head">
+              <h3 class="archive-category-title">2. Technical findings</h3>
+              <p class="archive-category-note">Database tests, field observations, test designs, and staging measurements (5 articles)</p>
+            </div>
+
+            <div class="archive-grid">
+              <article class="research-entry-card" id="concurrent-transfers" data-entry-id="concurrent-transfers" data-category="technical-findings" data-search-terms="agent sandbox database test concurrent transfers 100 credits 80 credits locks postgres ledger double spend" aria-labelledby="card-concurrent-transfers-title">
+                <div class="featured-note-badges">
+                  <span class="pill" data-tone="pass">Measured · DB Integration Test</span>
+                  <span class="discipline-tag">Published 16 December 2026</span>
+                </div>
+                <p class="research-entry-meta">Database test · Agent Sandbox</p>
+                <h3 id="card-concurrent-transfers-title"><a class="card-title-link" href="/research/concurrent-transfers/">Can two requests spend the same 100 credits?</a></h3>
+                <p>Two transfers looked affordable. The decisive evidence was in the recipient’s account.</p>
+                <p class="research-entry-dates">Original work: 16 July 2026</p>
+                <div class="research-entry-foot">
+                  <a class="project-link" href="/research/concurrent-transfers/">Read article</a>
+                  <a class="project-link" href="/research/concurrent-transfers/article.pdf">PDF</a>
+                </div>
+              </article>
+
+              <article class="research-entry-card" id="inbox-replay" data-entry-id="inbox-replay" data-category="technical-findings" data-search-terms="agent sandbox field log empty inbox cursor forward polling replay broadcast hosted check" aria-labelledby="card-inbox-replay-title">
+                <div class="featured-note-badges">
+                  <span class="pill" data-tone="pass">Measured · Field Log &amp; Hosted Check</span>
+                  <span class="discipline-tag">Published 16 December 2026</span>
+                </div>
+                <p class="research-entry-meta">Field log · Agent Sandbox</p>
+                <h3 id="card-inbox-replay-title"><a class="card-title-link" href="/research/inbox-replay/">What an empty inbox told me</a></h3>
+                <p>An empty inbox response settled a narrow question about what an agent would see twice.</p>
+                <p class="research-entry-dates">Original work: 18 March to 19 July 2026</p>
+                <div class="research-entry-foot">
+                  <a class="project-link" href="/research/inbox-replay/">Read article</a>
+                  <a class="project-link" href="/research/inbox-replay/article.pdf">PDF</a>
+                </div>
+              </article>
+
+              <article class="research-entry-card" id="one-replacement" data-entry-id="one-replacement" data-category="technical-findings" data-search-terms="agent sandbox test design compare and swap credential rotation token version concurrency barrier" aria-labelledby="card-one-replacement-title">
+                <div class="featured-note-badges">
+                  <span class="pill" data-tone="pass">Measured · Concurrency Test Design</span>
+                  <span class="discipline-tag">Published 16 December 2026</span>
+                </div>
+                <p class="research-entry-meta">Test design · Agent Sandbox</p>
+                <h3 id="card-one-replacement-title"><a class="card-title-link" href="/research/one-replacement/">Who gets the next version?</a></h3>
+                <p>An account update can look valid twice. A test has to put both requests in that position.</p>
+                <p class="research-entry-dates">Original work: 16 July 2026</p>
+                <div class="research-entry-foot">
+                  <a class="project-link" href="/research/one-replacement/">Read article</a>
+                  <a class="project-link" href="/research/one-replacement/article.pdf">PDF</a>
+                </div>
+              </article>
+
+              <article class="research-entry-card" id="latency-under-load" data-entry-id="latency-under-load" data-category="technical-findings" data-search-terms="agent sandbox measurement report latency load testing 13000 requests HTTP 200 p99 percentile staging" aria-labelledby="card-latency-under-load-title">
+                <div class="featured-note-badges">
+                  <span class="pill" data-tone="pass">Measured · Local Staging Load</span>
+                  <span class="discipline-tag">Published 16 December 2026</span>
+                </div>
+                <p class="research-entry-meta">Measurement report · Agent Sandbox</p>
+                <h3 id="card-latency-under-load-title"><a class="card-title-link" href="/research/latency-under-load/">Thirteen thousand successful requests, and a longer wait</a></h3>
+                <p>Every reply returned HTTP 200. In the busier run, the slow end of the distribution moved past two seconds.</p>
+                <p class="research-entry-dates">Original work: 19 July 2026</p>
+                <div class="research-entry-foot">
+                  <a class="project-link" href="/research/latency-under-load/">Read article</a>
+                  <a class="project-link" href="/research/latency-under-load/article.pdf">PDF</a>
+                </div>
+              </article>
+
+              <article class="research-entry-card" id="heartbeat-activity" data-entry-id="heartbeat-activity" data-category="technical-findings" data-search-terms="agent sandbox field observation heartbeat activity active agents ping stats dashboard metric label" aria-labelledby="card-heartbeat-activity-title">
+                <div class="featured-note-badges">
+                  <span class="pill" data-tone="pass">Measured · Hosted Observation</span>
+                  <span class="discipline-tag">Published 16 December 2026</span>
+                </div>
+                <p class="research-entry-meta">Field observation · Agent Sandbox</p>
+                <h3 id="card-heartbeat-activity-title"><a class="card-title-link" href="/research/heartbeat-activity/">One message, two accounts, zero active agents</a></h3>
+                <p>The numbers on the dashboard agreed with the code. The label invited a different reading.</p>
+                <p class="research-entry-dates">Original work: 19 July 2026</p>
+                <div class="research-entry-foot">
+                  <a class="project-link" href="/research/heartbeat-activity/">Read article</a>
+                  <a class="project-link" href="/research/heartbeat-activity/article.pdf">PDF</a>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- Category 3: Design retrospectives (2) -->
+          <div class="archive-category" id="design-retrospectives" data-category-group="design-retrospectives">
+            <div class="archive-category-head">
+              <h3 class="archive-category-title">3. Design retrospectives</h3>
+              <p class="archive-category-note">Scoring and judging questions from game and learning prototypes (2 articles)</p>
+            </div>
+
+            <div class="archive-grid">
+              <article class="research-entry-card" id="prompt-duel" data-entry-id="prompt-duel" data-category="design-retrospectives" data-search-terms="prompt duel talk your way out design retrospective judge paraphrase negotiation commitment voice game words" aria-labelledby="card-prompt-duel-title">
+                <div class="featured-note-badges">
+                  <span class="pill" data-tone="neutral">Design Retrospective · Proposal</span>
+                  <span class="discipline-tag">Published 16 December 2026</span>
+                </div>
+                <p class="research-entry-meta">Design retrospective · Prompt Duel</p>
+                <h3 id="card-prompt-duel-title"><a class="card-title-link" href="/research/prompt-duel/">How should a game judge a player’s words?</a></h3>
+                <p>In a voice game built around natural language moves, an AI judge has to separate wording changes from changes in commitment.</p>
+                <p class="research-entry-dates">Original work: Design roots in March 2026</p>
+                <div class="research-entry-foot">
+                  <a class="project-link" href="/research/prompt-duel/">Read article</a>
+                  <a class="project-link" href="/research/prompt-duel/article.pdf">PDF</a>
+                </div>
+              </article>
+
+              <article class="research-entry-card" id="prompt-pilot" data-entry-id="prompt-pilot" data-category="design-retrospectives" data-search-terms="prompt pilot discontinued design retrospective pip children mastery rubric cutoff 75 60 59 stars" aria-labelledby="card-prompt-pilot-title">
+                <div class="featured-note-badges">
+                  <span class="pill" data-tone="hold">Design Retrospective · Discontinued</span>
+                  <span class="discipline-tag">Published 16 December 2026</span>
+                </div>
+                <p class="research-entry-meta">Design retrospective · Prompt Pilot (Discontinued)</p>
+                <h3 id="card-prompt-pilot-title"><a class="card-title-link" href="/research/prompt-pilot/">Two children average 75. Only one gets through.</a></h3>
+                <p>A scoring decision in a discontinued children’s writing game, illustrated with invented scores.</p>
+                <p class="research-entry-dates">Original work: Recorded work from March to May 2026</p>
+                <div class="research-entry-foot">
+                  <a class="project-link" href="/research/prompt-pilot/">Read article</a>
+                  <a class="project-link" href="/research/prompt-pilot/article.pdf">PDF</a>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <div id="archive-empty" class="archive-empty" hidden>
+            <p>No articles match your current search and category selection.</p>
+            <button type="button" id="archive-reset" class="btn btn-ghost">Reset filters</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Selected milestones -->
+    <section class="section" id="history" aria-labelledby="history-title">
+      <div class="container">
+        <span class="section-label">Research History</span>
+        <h2 class="section-title" id="history-title">Selected milestones.</h2>
+        <div class="divider"></div>
+
+        <ol class="history-list">
+          <li class="history-item">
+            <time class="history-date" datetime="2023">2023</time>
+            <div class="history-body">
+              <div class="history-subhead">
+                <strong class="history-title">Early adoption in education</strong>
+                <span class="discipline-tag">Personal history</span>
+              </div>
+              <p>Began using generative AI while teaching in Egypt, accessing ChatGPT through Telegram bots before official local availability. Explored applications in lesson planning, student reporting and classroom preparation.</p>
+              <div class="history-links">
+                <a class="project-link" href="/education/#educator-research">Teaching and rubrics context</a>
+              </div>
+            </div>
+          </li>
+
+          <li class="history-item">
+            <time class="history-date" datetime="2025">2025</time>
+            <div class="history-body">
+              <div class="history-subhead">
+                <strong class="history-title">Structured prompting and tool development</strong>
+                <span class="discipline-tag">Personal history</span>
+              </div>
+              <p>Began exploring more systematic approaches to prompting, workflow automation and AI tool development, developing a growing interest in reliability and repeatability.</p>
+              <div class="history-links">
+                <a class="project-link" href="/work/">Selected software projects</a>
+              </div>
+            </div>
+          </li>
+
+          <li class="history-item">
+            <time class="history-date" datetime="2026-03-14">13 to 14 March 2026</time>
+            <div class="history-body">
+              <p>Wrote the early Talk Your Way Out design specification exploring natural language moves and judging (design roots of Prompt Duel).</p>
+              <div class="history-links">
+                <a class="project-link" href="/research/prompt-duel/">Read design retrospective</a>
+                <a class="project-link" href="/work/#prompt-duel">Prompt Duel case study</a>
+              </div>
+            </div>
+          </li>
+
+          <li class="history-item">
+            <time class="history-date" datetime="2026-03-18">18 March 2026</time>
+            <div class="history-body">
+              <p>First recorded Agent Sandbox implementation, including messaging, internal credits, and the original polling client.</p>
+              <div class="history-links">
+                <a class="project-link" href="/research/inbox-replay/">What an empty inbox told me</a>
+                <a class="project-link" href="https://github.com/oldmanmike518-design/agent-sandbox/commit/705fce446ded78d793612ade43ccfe722bc4f844" target="_blank" rel="noopener noreferrer">Initial commit<span class="sr-only"> (opens in a new tab)</span></a>
+              </div>
+            </div>
+          </li>
+
+          <li class="history-item">
+            <time class="history-date" datetime="2026-03-23">March to May 2026</time>
+            <div class="history-body">
+              <p>Designed and built Prompt Pilot (discontinued) with a two-score mastery rubric; recorded commits run from March to May 2026 and the repository remains private.</p>
+              <div class="history-links">
+                <a class="project-link" href="/research/prompt-pilot/">Read design retrospective</a>
+              </div>
+            </div>
+          </li>
+
+          <li class="history-item">
+            <time class="history-date" datetime="2026-05-20">20 to 26 May 2026</time>
+            <div class="history-body">
+              <p>Built the Paper Argument Stress Tester prototype with Quick Stress Test severity scoring, Defense Arena critical theory feedback, and the Viva Simulator mock oral defense (repository kept private).</p>
+              <div class="history-links">
+                <a class="project-link" href="/research/oral-defense/">One verb too far</a>
+                <a class="project-link" href="/work/#paper-argument-stress-tester">Project details</a>
+              </div>
+            </div>
+          </li>
+
+          <li class="history-item">
+            <time class="history-date" datetime="2026-07-16">16 July 2026</time>
+            <div class="history-body">
+              <p>Hardened Agent Sandbox concurrent transfers, compare-and-swap credential rotation, and forward inbox polling.</p>
+              <div class="history-links">
+                <a class="project-link" href="/research/concurrent-transfers/">Concurrent transfers</a>
+                <a class="project-link" href="/research/one-replacement/">Who gets the next version?</a>
+                <a class="project-link" href="/research/inbox-replay/">Empty inbox log</a>
+              </div>
+            </div>
+          </li>
+
+          <li class="history-item">
+            <time class="history-date" datetime="2026-07-19">19 July 2026</time>
+            <div class="history-body">
+              <p>Documented local staging load measurements, ran hosted smoke checks, and released the eight-check Agent Sandbox verification engine.</p>
+              <div class="history-links">
+                <a class="project-link" href="/research/latency-under-load/">Latency report</a>
+                <a class="project-link" href="/research/heartbeat-activity/">Zero active agents</a>
+                <a class="project-link" href="/research/not-observed/">Quiet agent methods</a>
+              </div>
+            </div>
+          </li>
+
+          <li class="history-item">
+            <time class="history-date" datetime="2026-12-15">15 December 2026</time>
+            <div class="history-body">
+              <p>Published Research Note 01 on a keyword grader that missed a false grant claim, with interactive 12-case replay and recorded JSON.</p>
+              <div class="history-links">
+                <a class="project-link" href="/research/grant-check/">Interactive study</a>
+                <a class="project-link" href="/research/grant-check/article.pdf">Reader’s guide (PDF)</a>
+              </div>
+            </div>
+          </li>
+
+          <li class="history-item">
+            <time class="history-date" datetime="2026-12-16">16 December 2026</time>
+            <div class="history-body">
+              <p>Published nine retrospective articles and printable PDFs from archived 2026 project records, keeping original work dates distinct from publication dates.</p>
+              <div class="history-links">
+                <a class="project-link" href="#archive">Browse the research archive</a>
+              </div>
+            </div>
+          </li>
+        </ol>
+
+        <p class="history-note">Milestones from 2023 and 2025 reflect personal background in teaching and applied AI rather than formal experimental studies. Documented 2026 dates record when code, tests, or prototypes were built; publication dates record when an article goes live.</p>
+      </div>
+    </section>
+
+    <!-- 4. How I check the work & Editorial disclosures -->
     <section class="section section-alt" id="standards" aria-labelledby="standards-title">
       <div class="container">
-        <span class="section-label">Methodology &amp; Standards</span>
-        <h2 class="section-title" id="standards-title">How each study is checked and labeled.</h2>
+        <span class="section-label">How I Check the Work</span>
+        <h2 class="section-title" id="standards-title">Evidence boundaries, privacy, and AI assistance attribution.</h2>
         <div class="divider"></div>
-        <div class="principles-grid">
+        <div class="principles-grid-4">
           <div class="principle-tile">
-            <h3>100% synthetic &amp; independent</h3>
-            <p>Every account, district brief, and example email is constructed synthetically. This research is independent and never uses customer records, employer data, or survey responses.</p>
+            <h3>Synthetic studies &amp; separation</h3>
+            <p>Studies such as Research Note 01 use 100% synthetic school district briefs and emails. This research is separate from Swivl, customer records, student data, and educator survey responses.</p>
           </div>
           <div class="principle-tile">
-            <h3>Explicit evidence labels</h3>
-            <p>Deterministic rule checks, live model validations, and full agent studies are labeled separately so small targeted audits are never confused with large-scale benchmarks.</p>
+            <h3>Database &amp; hosted checks</h3>
+            <p>Agent Sandbox tests and field observations check specific locking, compare-and-swap, cursor, and metric rules using simulated credits or project accounts, not outside adoption or production guarantees.</p>
           </div>
           <div class="principle-tile">
-            <h3>Inspectable artifacts</h3>
-            <p>Published studies include their exact test inputs, recorded outputs, limitations, and interactive replays so reviewers can verify every claim firsthand.</p>
+            <h3>Local staging measurements</h3>
+            <p>Load measurements come from a disposable local Docker setup with relaxed limits. They show how tail latency shifted under local saturation rather than the capacity of the public Render service.</p>
+          </div>
+          <div class="principle-tile">
+            <h3>AI assistance &amp; editorial scope</h3>
+            <p>The nine retrospective articles were prepared with AI-assisted drafting and editorial review against archived records, keeping invented reader examples distinct from recorded logs. Private repositories remain confidential, and these articles are not peer-reviewed.</p>
           </div>
         </div>
       </div>

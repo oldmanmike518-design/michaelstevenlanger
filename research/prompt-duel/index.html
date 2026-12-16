@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How should a game judge a player’s words? | Research | Michael Steven Langer</title>
+  <meta name="description" content="Design retrospective on Prompt Duel (design roots in March 2026): from the Talk Your Way Out specification to judging wording vs. commitment in live negotiation play." />
+  <link rel="canonical" href="https://mikeslanger.com/research/prompt-duel/" />
+  <meta property="og:site_name" content="Michael Steven Langer" />
+  <meta property="og:title" content="How should a game judge a player’s words? | Research | Michael Steven Langer" />
+  <meta property="og:description" content="Design retrospective on Prompt Duel (design roots in March 2026): from the Talk Your Way Out specification to judging wording vs. commitment in live negotiation play." />
+  <meta property="og:image" content="https://mikeslanger.com/assets/images/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Michael Steven Langer. Sales Professional · AI Builder · GTM Innovator." />
+  <meta property="og:url" content="https://mikeslanger.com/research/prompt-duel/" />
+  <meta property="og:type" content="article" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="How should a game judge a player’s words? | Research | Michael Steven Langer" />
+  <meta name="twitter:description" content="Design retrospective on Prompt Duel (design roots in March 2026): from the Talk Your Way Out specification to judging wording vs. commitment in live negotiation play." />
+  <meta name="twitter:image" content="https://mikeslanger.com/assets/images/og.jpg" />
+  <meta name="twitter:image:alt" content="Michael Steven Langer. Sales Professional · AI Builder · GTM Innovator." />
+  <meta name="theme-color" content="#080808" />
+  <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="/assets/fonts/bebas-neue-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/assets/css/site.css" />
+  <link rel="stylesheet" href="/assets/css/research.css" />
+  <script src="/assets/js/site.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <a class="nav-logo" href="/" aria-label="Michael Steven Langer, home">MSL</a>
+    <nav aria-label="Main">
+      <ul class="nav-links">
+        <li><a href="/work/">Work</a></li>
+        <li><a href="/research/" aria-current="page">Research</a></li>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/education/">Education</a></li>
+        <li><a href="/#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <header class="container page-head">
+      <a class="research-back" href="/research/">&larr; Back to Research</a>
+      <span class="section-label">Design retrospectives · Prompt Duel</span>
+      <h1 class="page-title">How should a game judge a player’s words?</h1>
+      <div class="divider"></div>
+      <p class="lede">In a voice game built around natural language moves, an AI judge has to separate wording changes from changes in commitment.</p>
+      <p class="note-byline">Michael Steven Langer &nbsp;·&nbsp; Original work: Design roots in March 2026 &nbsp;·&nbsp; Published 16 December 2026 &nbsp;·&nbsp; <a class="text-link" href="/research/prompt-duel/article.pdf">Download PDF</a></p>
+
+      <div class="note-scope-grid" aria-label="Evidence scope summary">
+        <div class="note-scope-cell" data-tone="neutral">
+          <span class="pill" data-tone="neutral">Design Retrospective</span>
+          <span class="scope-stage">March 2026 design roots</span>
+          <p class="scope-summary">Traces the Talk Your Way Out specification (13 to 14 March 2026) into the live Prompt Duel voice game.</p>
+        </div>
+        <div class="note-scope-cell" data-tone="neutral">
+          <span class="pill" data-tone="neutral">Editorial Illustration</span>
+          <span class="scope-stage">Newly written receipt lines</span>
+          <p class="scope-summary">The two receipt lines were written for this essay to contrast condition and commitment, not taken from gameplay.</p>
+        </div>
+        <div class="note-scope-cell" data-tone="hold">
+          <span class="pill" data-tone="hold">Proposed Check</span>
+          <span class="scope-stage">Untested judge comparison</span>
+          <p class="scope-summary">Proposes testing paraphrases alongside commitment changes; no score is reported here.</p>
+        </div>
+        <div class="note-scope-cell" data-tone="hold">
+          <span class="pill" data-tone="hold">Scope Limit</span>
+          <span class="scope-stage">Private source code</span>
+          <p class="scope-summary">Public game is live; source code remains private and no player transcripts are disclosed.</p>
+        </div>
+      </div>
+    </header>
+
+    <section class="section" id="section-1" aria-labelledby="section-1-title">
+      <div class="container">
+        <span class="section-label">01 · Design retrospective</span>
+        <h2 class="section-title" id="section-1-title">Overview</h2>
+        <div class="divider"></div>
+        <div class="prose">
+          <p>In March 2026, I wrote an early game specification called Talk Your Way Out. A player could type or speak an ordinary sentence to navigate a social scenario. The game had to work out what move the player meant to make, then decide what that move was worth under the rules.</p>
+          <p>That design grew into Prompt Duel, where a player argues with an AI character while an AI judge evaluates the exchange. Once a game depends on open-ended speech instead of buttons or menus, scoring stops being a simple lookup. The judge has to tell the difference between a different way of saying the same thing and a genuine change of position.</p>
+        </div>
+      </div>
+    </section>
+    <section class="section section-alt" id="section-2" aria-labelledby="section-2-title">
+      <div class="container">
+        <span class="section-label">02 · Section</span>
+        <h2 class="section-title" id="section-2-title">Two lines with a different commitment</h2>
+        <div class="divider"></div>
+        <blockquote class="note-quote">“Show me the receipt before I agree.”<br />“I agree. Show me the receipt.”</blockquote>
+        <div class="prose">
+          <p>I wrote those two lines for this essay. In a negotiation game, I’d want the first player to keep the option to walk away. The second player has already agreed. A lively response from the opponent could make either exchange feel convincing. It would tell me very little about whether the game had kept track of that distinction.</p>
+        </div>
+      </div>
+    </section>
+    <section class="section" id="section-3" aria-labelledby="section-3-title">
+      <div class="container">
+        <span class="section-label">03 · Section</span>
+        <h2 class="section-title" id="section-3-title">What I would ask of the judge</h2>
+        <div class="divider"></div>
+        <div class="prose">
+          <p>I’d start by rewriting the first line several ways while keeping the condition intact. Then I’d change just the commitment, as in the second line. A useful judge should recognize the paraphrases and notice when the player has given something up.</p>
+          <p>That comparison is a proposal. I have no score for it here. The core design question is narrower and more testable than asking whether an AI sounds persuasive. Can I change the wording of a move without changing the outcome, and change the move without the judge missing it?</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="sources" aria-labelledby="sources-title">
+      <div class="container">
+        <span class="section-label">Sources, PDF &amp; Attribution</span>
+        <h2 class="section-title" id="sources-title">Evidence references and editorial note.</h2>
+        <div class="divider"></div>
+
+        <div class="note-two-col">
+          <div class="note-panel-box">
+            <span class="pill" data-tone="neutral">Evidence &amp; Download</span>
+            <h3>Sources and printable copy</h3>
+            <p>Archived public evidence supporting this article, alongside a printable PDF.</p>
+            <div class="download-bar">
+              <a class="btn btn-primary" href="/research/prompt-duel/article.pdf">Download PDF</a>
+              <a class="project-link" href="https://promptduelai.com/v2/" target="_blank" rel="noopener noreferrer">Play Prompt Duel<span class="sr-only"> (opens in a new tab)</span></a>
+              <a class="project-link" href="/work/#prompt-duel">Project overview</a>
+            </div>
+          </div>
+
+          <div class="note-panel-box" data-tone="hold">
+            <span class="pill" data-tone="hold">AI Assistance &amp; Scope</span>
+            <h3>Attribution and dates</h3>
+            <p>Prepared from March 2026 design records and the live Prompt Duel product with AI-assisted drafting and editorial review. The two receipt lines were written as editorial illustrations, not captured gameplay; the judge comparison is a proposal with no score reported, the codebase remains private, and this piece is not peer-reviewed.</p>
+            <p>Original work: <strong>Design roots in March 2026</strong>. Published: <strong>16 December 2026</strong>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="related" aria-labelledby="related-title">
+      <div class="container">
+        <span class="section-label">Connected Work &amp; Archive</span>
+        <h2 class="section-title" id="related-title">Continue exploring the research.</h2>
+        <div class="divider"></div>
+        <div class="prose">
+          <p>Read the project overview on the <a class="text-link" href="/work/#prompt-duel">Work page</a> or try the live game at <a class="text-link" href="https://promptduelai.com/v2/" target="_blank" rel="noopener noreferrer">Prompt Duel<span class="sr-only"> (opens in a new tab)</span></a>.</p>
+        </div>
+
+        <div class="related-static-links" data-related-for="prompt-duel">
+          <div class="research-archive-grid">
+            <article class="research-entry-card" data-entry-id="prompt-pilot">
+              <div class="featured-note-badges">
+                <span class="pill" data-tone="hold">Design Retrospective · Discontinued</span>
+                <span class="discipline-tag">Published 16 December 2026</span>
+              </div>
+              <p class="research-entry-meta">Design retrospectives · Prompt Pilot (Discontinued) · Recorded work from March to May 2026</p>
+              <h3><a class="card-title-link" href="/research/prompt-pilot/">Two children average 75. Only one gets through.</a></h3>
+              <p>A scoring decision in a discontinued children’s writing game, illustrated with invented scores.</p>
+              <div class="research-entry-foot">
+                <a class="project-link" href="/research/prompt-pilot/">Read article</a>
+                <a class="project-link" href="/research/prompt-pilot/article.pdf">PDF</a>
+              </div>
+            </article>
+            <article class="research-entry-card" data-entry-id="grant-check">
+              <div class="featured-note-badges">
+                <span class="pill" data-tone="pass">Measured · Deterministic (12 checks)</span>
+                <span class="discipline-tag">Published 15 December 2026</span>
+              </div>
+              <p class="research-entry-meta">Research studies · Research Note 01 · 15 December 2026</p>
+              <h3><a class="card-title-link" href="/research/grant-check/">When a keyword grader misses a false claim</a></h3>
+              <p>A school board approved submitting a grant application. A sales email congratulated the district on winning.</p>
+              <div class="research-entry-foot">
+                <a class="project-link" href="/research/grant-check/">Try all 12 cases</a>
+                <a class="project-link" href="/research/grant-check/article.pdf">Reader’s guide (PDF)</a>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="cta-actions">
+          <a class="btn btn-primary" href="/research/#archive">Browse the research archive</a>
+          <a class="btn btn-ghost" href="/research/#tools">Selected projects &amp; tools</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; <span id="footer-year">2026</span> Michael Steven Langer &nbsp;·&nbsp; Alexandria, Egypt</p>
+    <ul class="footer-links">
+      <li><a href="/work/">Work</a></li>
+      <li><a href="/research/">Research</a></li>
+      <li><a href="/about/">About</a></li>
+      <li><a href="/education/">Education</a></li>
+      <li><a href="/#contact">Contact</a></li>
+    </ul>
+  </footer>
+
+  <script src="/assets/js/research-index.js"></script>
+</body>
+</html>

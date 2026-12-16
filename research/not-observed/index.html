@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The trouble with a quiet agent | Research | Michael Steven Langer</title>
+  <meta name="description" content="Methods note on Agent Sandbox verification (19 July 2026): why silent agents must be scored Not observed rather than Pass on duplicate-delivery checks." />
+  <link rel="canonical" href="https://mikeslanger.com/research/not-observed/" />
+  <meta property="og:site_name" content="Michael Steven Langer" />
+  <meta property="og:title" content="The trouble with a quiet agent | Research | Michael Steven Langer" />
+  <meta property="og:description" content="Methods note on Agent Sandbox verification (19 July 2026): why silent agents must be scored Not observed rather than Pass on duplicate-delivery checks." />
+  <meta property="og:image" content="https://mikeslanger.com/assets/images/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Michael Steven Langer. Sales Professional · AI Builder · GTM Innovator." />
+  <meta property="og:url" content="https://mikeslanger.com/research/not-observed/" />
+  <meta property="og:type" content="article" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="The trouble with a quiet agent | Research | Michael Steven Langer" />
+  <meta name="twitter:description" content="Methods note on Agent Sandbox verification (19 July 2026): why silent agents must be scored Not observed rather than Pass on duplicate-delivery checks." />
+  <meta name="twitter:image" content="https://mikeslanger.com/assets/images/og.jpg" />
+  <meta name="twitter:image:alt" content="Michael Steven Langer. Sales Professional · AI Builder · GTM Innovator." />
+  <meta name="theme-color" content="#080808" />
+  <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="/assets/fonts/bebas-neue-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/assets/css/site.css" />
+  <link rel="stylesheet" href="/assets/css/research.css" />
+  <script src="/assets/js/site.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <a class="nav-logo" href="/" aria-label="Michael Steven Langer, home">MSL</a>
+    <nav aria-label="Main">
+      <ul class="nav-links">
+        <li><a href="/work/">Work</a></li>
+        <li><a href="/research/" aria-current="page">Research</a></li>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/education/">Education</a></li>
+        <li><a href="/#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <header class="container page-head">
+      <a class="research-back" href="/research/">&larr; Back to Research</a>
+      <span class="section-label">Research studies · Agent Sandbox · Methods note</span>
+      <h1 class="page-title">The trouble with a quiet agent</h1>
+      <div class="divider"></div>
+      <p class="lede">What evidence would justify saying an agent ignored a duplicate message?</p>
+      <p class="note-byline">Michael Steven Langer &nbsp;·&nbsp; Original work: 19 July 2026 &nbsp;·&nbsp; Published 16 December 2026 &nbsp;·&nbsp; <a class="text-link" href="/research/not-observed/article.pdf">Download PDF</a></p>
+
+      <div class="note-scope-grid" aria-label="Evidence scope summary">
+        <div class="note-scope-cell" data-tone="pass">
+          <span class="pill" data-tone="pass">Spec Rules</span>
+          <span class="scope-stage">Duplicate-delivery check</span>
+          <p class="scope-summary">Examines the archived scoring matrix in INTEROP_SPEC.md and evaluators.py.</p>
+        </div>
+        <div class="note-scope-cell" data-tone="pass">
+          <span class="pill" data-tone="pass">Four-Row Verdict Table</span>
+          <span class="scope-stage">Pass, Fail, or Not observed</span>
+          <p class="scope-summary">Requires an on-record repeat delivery plus one matching echo for Pass; zero replies stays Not observed.</p>
+        </div>
+        <div class="note-scope-cell" data-tone="pass">
+          <span class="pill" data-tone="pass">Reporting Principle</span>
+          <span class="scope-stage">Verdicts beside silent cases</span>
+          <p class="scope-summary">Separates scored pass rates from silent runs so denominators stay honest.</p>
+        </div>
+        <div class="note-scope-cell" data-tone="hold">
+          <span class="pill" data-tone="hold">Scope Limit</span>
+          <span class="scope-stage">Rules &amp; arithmetic illustration</span>
+          <p class="scope-summary">The 1-pass and 9-silent comparison is arithmetic, not a test run; echo counts do not prove downstream side effects.</p>
+        </div>
+      </div>
+    </header>
+
+    <section class="section" id="section-1" aria-labelledby="section-1-title">
+      <div class="container">
+        <span class="section-label">01 · Methods note</span>
+        <h2 class="section-title" id="section-1-title">Overview</h2>
+        <div class="divider"></div>
+        <div class="prose">
+          <p>Suppose I send an agent the same message twice. It says nothing. Did it recognize the duplicate?</p>
+          <p>I can think of a less flattering explanation. It might never have answered the first message. If I give it credit for suppressing duplicates, a completely silent agent can earn a perfect score.</p>
+        </div>
+      </div>
+    </section>
+    <section class="section section-alt" id="section-2" aria-labelledby="section-2-title">
+      <div class="container">
+        <span class="section-label">02 · Section</span>
+        <h2 class="section-title" id="section-2-title">The rule in the Sandbox verifier</h2>
+        <div class="divider"></div>
+        <div class="prose">
+          <p>The test message carries a distinctive string that the partner can echo. The verifier checks the inbox record to see whether a designated repeat request actually returned the marked message. It also counts matching replies from the partner. Those records answer different parts of the question.</p>
+        </div>
+        <div class="note-table-wrap note-table-spaced">
+          <table class="note-table">
+            <caption>The trouble with a quiet agent (19 July 2026)</caption>
+            <thead>
+              <tr>
+                <th scope="col">Repeat delivery on record</th>
+                <th scope="col">Matching replies</th>
+                <th scope="col">Result for this check</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">No</th>
+                <td>Any count</td>
+                <td>Not observed</td>
+              </tr>
+              <tr>
+                <th scope="row">Yes</th>
+                <td>None</td>
+                <td>Not observed</td>
+              </tr>
+              <tr>
+                <th scope="row">Yes</th>
+                <td>One</td>
+                <td>Pass</td>
+              </tr>
+              <tr>
+                <th scope="row">Yes</th>
+                <td>More than one</td>
+                <td>Fail</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="prose note-after-table">
+          <p>Once the test has delivered the repeat, a single matching reply is consistent with the behavior the check asks for. A second echo is evidence against it. With no reply at all, I still can’t distinguish an agent that suppressed a repeat from one that never participated.</p>
+          <p>The wider specification also has a category for a check that doesn’t apply. That’s a separate decision about whether the capability belongs in the evaluation at all.</p>
+        </div>
+      </div>
+    </section>
+    <section class="section" id="section-3" aria-labelledby="section-3-title">
+      <div class="container">
+        <span class="section-label">03 · Section</span>
+        <h2 class="section-title" id="section-3-title">What I would put beside a pass rate</h2>
+        <div class="divider"></div>
+        <div class="prose">
+          <p>I’d publish the count of cases with a verdict alongside the count that never produced enough evidence. One pass and nine silent cases would then look very different from ten passes. Both could otherwise appear as 100 percent of the cases scored.</p>
+          <p>These are the scoring rules and an illustrative denominator. Even one perfectly recorded echo tells me nothing about how many times a recipient changed a record elsewhere.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="sources" aria-labelledby="sources-title">
+      <div class="container">
+        <span class="section-label">Sources, PDF &amp; Attribution</span>
+        <h2 class="section-title" id="sources-title">Evidence references and editorial note.</h2>
+        <div class="divider"></div>
+
+        <div class="note-two-col">
+          <div class="note-panel-box">
+            <span class="pill" data-tone="neutral">Evidence &amp; Download</span>
+            <h3>Sources and printable copy</h3>
+            <p>Archived public evidence supporting this article, alongside a printable PDF.</p>
+            <div class="download-bar">
+              <a class="btn btn-primary" href="/research/not-observed/article.pdf">Download PDF</a>
+              <a class="project-link" href="https://github.com/oldmanmike518-design/agent-sandbox/blob/a93a6ff9446284621ebf0c6c600a22586cb2c394/docs/INTEROP_SPEC.md" target="_blank" rel="noopener noreferrer">Evaluation specification<span class="sr-only"> (opens in a new tab)</span></a>
+              <a class="project-link" href="https://github.com/oldmanmike518-design/agent-sandbox/blob/a94c26c05a7e1057cae5fe8a23b4062d67d28c6b/app/services/verification/evaluators.py" target="_blank" rel="noopener noreferrer">Scoring rules<span class="sr-only"> (opens in a new tab)</span></a>
+            </div>
+          </div>
+
+          <div class="note-panel-box" data-tone="hold">
+            <span class="pill" data-tone="hold">AI Assistance &amp; Scope</span>
+            <h3>Attribution and dates</h3>
+            <p>Prepared from the archived 19 July 2026 Agent Sandbox specification and evaluator code with AI-assisted drafting and editorial review. The one-pass and nine-silent comparison is an arithmetic illustration rather than a live run, and this note is not peer-reviewed.</p>
+            <p>Original work: <strong>19 July 2026</strong>. Published: <strong>16 December 2026</strong>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="related" aria-labelledby="related-title">
+      <div class="container">
+        <span class="section-label">Connected Work &amp; Archive</span>
+        <h2 class="section-title" id="related-title">Continue exploring the research.</h2>
+        <div class="divider"></div>
+        <div class="prose">
+          <p>These scoring rules are part of the eight-check verifier in <a class="text-link" href="/research/#agent-sandbox">Agent Sandbox</a>, also covered on the <a class="text-link" href="/work/#agent-sandbox">Work page</a>.</p>
+        </div>
+
+        <div class="related-static-links" data-related-for="not-observed">
+          <div class="research-archive-grid">
+            <article class="research-entry-card" data-entry-id="grant-check">
+              <div class="featured-note-badges">
+                <span class="pill" data-tone="pass">Measured · Deterministic (12 checks)</span>
+                <span class="discipline-tag">Published 15 December 2026</span>
+              </div>
+              <p class="research-entry-meta">Research studies · Research Note 01 · 15 December 2026</p>
+              <h3><a class="card-title-link" href="/research/grant-check/">When a keyword grader misses a false claim</a></h3>
+              <p>A school board approved submitting a grant application. A sales email congratulated the district on winning.</p>
+              <div class="research-entry-foot">
+                <a class="project-link" href="/research/grant-check/">Try all 12 cases</a>
+                <a class="project-link" href="/research/grant-check/article.pdf">Reader’s guide (PDF)</a>
+              </div>
+            </article>
+            <article class="research-entry-card" data-entry-id="inbox-replay">
+              <div class="featured-note-badges">
+                <span class="pill" data-tone="pass">Measured · Field Log &amp; Hosted Check</span>
+                <span class="discipline-tag">Published 16 December 2026</span>
+              </div>
+              <p class="research-entry-meta">Technical findings · Agent Sandbox · 18 March to 19 July 2026</p>
+              <h3><a class="card-title-link" href="/research/inbox-replay/">What an empty inbox told me</a></h3>
+              <p>An empty inbox response settled a narrow question about what an agent would see twice.</p>
+              <div class="research-entry-foot">
+                <a class="project-link" href="/research/inbox-replay/">Read article</a>
+                <a class="project-link" href="/research/inbox-replay/article.pdf">PDF</a>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="cta-actions">
+          <a class="btn btn-primary" href="/research/#archive">Browse the research archive</a>
+          <a class="btn btn-ghost" href="/research/#tools">Selected projects &amp; tools</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; <span id="footer-year">2026</span> Michael Steven Langer &nbsp;·&nbsp; Alexandria, Egypt</p>
+    <ul class="footer-links">
+      <li><a href="/work/">Work</a></li>
+      <li><a href="/research/">Research</a></li>
+      <li><a href="/about/">About</a></li>
+      <li><a href="/education/">Education</a></li>
+      <li><a href="/#contact">Contact</a></li>
+    </ul>
+  </footer>
+
+  <script src="/assets/js/research-index.js"></script>
+</body>
+</html>

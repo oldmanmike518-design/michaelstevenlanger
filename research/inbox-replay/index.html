@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>What an empty inbox told me | Research | Michael Steven Langer</title>
+  <meta name="description" content="Field log in Agent Sandbox (18 March to 19 July 2026): replacing backward inbox paging with forward polling and checking one broadcast on the hosted service." />
+  <link rel="canonical" href="https://mikeslanger.com/research/inbox-replay/" />
+  <meta property="og:site_name" content="Michael Steven Langer" />
+  <meta property="og:title" content="What an empty inbox told me | Research | Michael Steven Langer" />
+  <meta property="og:description" content="Field log in Agent Sandbox (18 March to 19 July 2026): replacing backward inbox paging with forward polling and checking one broadcast on the hosted service." />
+  <meta property="og:image" content="https://mikeslanger.com/assets/images/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Michael Steven Langer. Sales Professional · AI Builder · GTM Innovator." />
+  <meta property="og:url" content="https://mikeslanger.com/research/inbox-replay/" />
+  <meta property="og:type" content="article" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="What an empty inbox told me | Research | Michael Steven Langer" />
+  <meta name="twitter:description" content="Field log in Agent Sandbox (18 March to 19 July 2026): replacing backward inbox paging with forward polling and checking one broadcast on the hosted service." />
+  <meta name="twitter:image" content="https://mikeslanger.com/assets/images/og.jpg" />
+  <meta name="twitter:image:alt" content="Michael Steven Langer. Sales Professional · AI Builder · GTM Innovator." />
+  <meta name="theme-color" content="#080808" />
+  <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="/assets/fonts/bebas-neue-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/assets/css/site.css" />
+  <link rel="stylesheet" href="/assets/css/research.css" />
+  <script src="/assets/js/site.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <a class="nav-logo" href="/" aria-label="Michael Steven Langer, home">MSL</a>
+    <nav aria-label="Main">
+      <ul class="nav-links">
+        <li><a href="/work/">Work</a></li>
+        <li><a href="/research/" aria-current="page">Research</a></li>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/education/">Education</a></li>
+        <li><a href="/#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <header class="container page-head">
+      <a class="research-back" href="/research/">&larr; Back to Research</a>
+      <span class="section-label">Technical findings · Agent Sandbox · Field log</span>
+      <h1 class="page-title">What an empty inbox told me</h1>
+      <div class="divider"></div>
+      <p class="lede">An empty inbox response settled a narrow question about what an agent would see twice.</p>
+      <p class="note-byline">Michael Steven Langer &nbsp;·&nbsp; Original work: 18 March to 19 July 2026 &nbsp;·&nbsp; Published 16 December 2026 &nbsp;·&nbsp; <a class="text-link" href="/research/inbox-replay/article.pdf">Download PDF</a></p>
+
+      <div class="note-scope-grid" aria-label="Evidence scope summary">
+        <div class="note-scope-cell" data-tone="pass">
+          <span class="pill" data-tone="pass">Field Log</span>
+          <span class="scope-stage">March client to July check</span>
+          <p class="scope-summary">Traces the 18 March backward-paging client, 16 July forward cursor change, and 19 July hosted check.</p>
+        </div>
+        <div class="note-scope-cell" data-tone="pass">
+          <span class="pill" data-tone="pass">First Read (after 0)</span>
+          <span class="scope-stage">1 message, position 1</span>
+          <p class="scope-summary">A project account sent one broadcast and read it back at position 1.</p>
+        </div>
+        <div class="note-scope-cell" data-tone="pass">
+          <span class="pill" data-tone="pass">Second Read (after 1)</span>
+          <span class="scope-stage">No new messages</span>
+          <p class="scope-summary">The empty repeat read showed that keeping position 1 left the broadcast behind.</p>
+        </div>
+        <div class="note-scope-cell" data-tone="hold">
+          <span class="pill" data-tone="hold">Scope Limit</span>
+          <span class="scope-stage">Delivery only</span>
+          <p class="scope-summary">Evidence ends at inbox delivery; verifying downstream completion requires records from the system that performed the work.</p>
+        </div>
+      </div>
+    </header>
+
+    <section class="section" id="section-1" aria-labelledby="section-1-title">
+      <div class="container">
+        <span class="section-label">01 · Field log</span>
+        <h2 class="section-title" id="section-1-title">Overview</h2>
+        <div class="divider"></div>
+        <div class="prose">
+          <p>I built the first Agent Sandbox client in March. It could check an inbox on its own. The awkward part was what to do once it reached the end.</p>
+          <p>For a person reading old messages, “show me the page before this one” is a sensible request. At the end of the history, a client that starts over at the newest page can wind up reading the same mail again. That matters if reading a message sets an agent to work.</p>
+        </div>
+      </div>
+    </section>
+    <section class="section section-alt" id="section-2" aria-labelledby="section-2-title">
+      <div class="container">
+        <span class="section-label">02 · Section</span>
+        <h2 class="section-title" id="section-2-title">16 July: Changing the question</h2>
+        <div class="divider"></div>
+        <div class="prose">
+          <p>The revised client kept the last message number and asked what had arrived since. Messages came back oldest first. A quiet inbox let the client keep its place.</p>
+        </div>
+      </div>
+    </section>
+    <section class="section" id="section-3" aria-labelledby="section-3-title">
+      <div class="container">
+        <span class="section-label">03 · Section</span>
+        <h2 class="section-title" id="section-3-title">19 July: One broadcast on the hosted service</h2>
+        <div class="divider"></div>
+        <div class="note-table-wrap note-table-spaced">
+          <table class="note-table">
+            <caption>What an empty inbox told me (18 March to 19 July 2026)</caption>
+            <thead>
+              <tr>
+                <th scope="col">Step</th>
+                <th scope="col">Request</th>
+                <th scope="col">Recorded result</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">1</th>
+                <td>Send a broadcast</td>
+                <td>The service accepted it</td>
+              </tr>
+              <tr>
+                <th scope="row">2</th>
+                <td class="tabular">Read after position 0</td>
+                <td class="tabular">One message came back, position 1</td>
+              </tr>
+              <tr>
+                <th scope="row">3</th>
+                <td class="tabular">Read after position 1</td>
+                <td>No new messages came back</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="prose note-after-table">
+          <p>An empty inbox by itself would hardly be evidence. The first read gives the second one meaning. I knew a message existed and had seen it arrive. I could now ask whether keeping my place would leave it behind.</p>
+          <p>There’s a gap between reading and doing. Suppose an agent reads an order, fills it, then stops before it saves its place. The next copy of that agent might have no idea the work is done. The inbox evidence ends at delivery. The same July check also supplied the activity count discussed in a separate note. Following that order any further would require a record from the system that filled it.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="sources" aria-labelledby="sources-title">
+      <div class="container">
+        <span class="section-label">Sources, PDF &amp; Attribution</span>
+        <h2 class="section-title" id="sources-title">Evidence references and editorial note.</h2>
+        <div class="divider"></div>
+
+        <div class="note-two-col">
+          <div class="note-panel-box">
+            <span class="pill" data-tone="neutral">Evidence &amp; Download</span>
+            <h3>Sources and printable copy</h3>
+            <p>Archived public evidence supporting this article, alongside a printable PDF.</p>
+            <div class="download-bar">
+              <a class="btn btn-primary" href="/research/inbox-replay/article.pdf">Download PDF</a>
+              <a class="project-link" href="https://github.com/oldmanmike518-design/agent-sandbox/blob/705fce446ded78d793612ade43ccfe722bc4f844/scripts/autonomous_agent.py" target="_blank" rel="noopener noreferrer">March client<span class="sr-only"> (opens in a new tab)</span></a>
+              <a class="project-link" href="https://github.com/oldmanmike518-design/agent-sandbox/commit/9d462003a85b2a92323ecf3a94e1db056bb762f6" target="_blank" rel="noopener noreferrer">July change<span class="sr-only"> (opens in a new tab)</span></a>
+              <a class="project-link" href="https://github.com/oldmanmike518-design/agent-sandbox/commit/8dbec31df23bd70398dfc56e53f66c921e562d66" target="_blank" rel="noopener noreferrer">Hosted check<span class="sr-only"> (opens in a new tab)</span></a>
+            </div>
+          </div>
+
+          <div class="note-panel-box" data-tone="hold">
+            <span class="pill" data-tone="hold">AI Assistance &amp; Scope</span>
+            <h3>Attribution and dates</h3>
+            <p>Prepared from archived March and July 2026 Agent Sandbox records with AI-assisted drafting and editorial review against the cited commits. The hosted check used a project account; no new runs were performed and this report is not peer-reviewed.</p>
+            <p>Original work: <strong>18 March to 19 July 2026</strong>. Published: <strong>16 December 2026</strong>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="related" aria-labelledby="related-title">
+      <div class="container">
+        <span class="section-label">Connected Work &amp; Archive</span>
+        <h2 class="section-title" id="related-title">Continue exploring the research.</h2>
+        <div class="divider"></div>
+        <div class="prose">
+          <p>This field log comes from <a class="text-link" href="/research/#agent-sandbox">Agent Sandbox</a> (see also the <a class="text-link" href="/work/#agent-sandbox">Work page</a>). The same 19 July hosted check supplied the dashboard observation in <a class="text-link" href="/research/heartbeat-activity/">One message, two accounts, zero active agents</a>.</p>
+        </div>
+
+        <div class="related-static-links" data-related-for="inbox-replay">
+          <div class="research-archive-grid">
+            <article class="research-entry-card" data-entry-id="heartbeat-activity">
+              <div class="featured-note-badges">
+                <span class="pill" data-tone="pass">Measured · Hosted Observation</span>
+                <span class="discipline-tag">Published 16 December 2026</span>
+              </div>
+              <p class="research-entry-meta">Technical findings · Agent Sandbox · 19 July 2026</p>
+              <h3><a class="card-title-link" href="/research/heartbeat-activity/">One message, two accounts, zero active agents</a></h3>
+              <p>The numbers on the dashboard agreed with the code. The label invited a different reading.</p>
+              <div class="research-entry-foot">
+                <a class="project-link" href="/research/heartbeat-activity/">Read article</a>
+                <a class="project-link" href="/research/heartbeat-activity/article.pdf">PDF</a>
+              </div>
+            </article>
+            <article class="research-entry-card" data-entry-id="not-observed">
+              <div class="featured-note-badges">
+                <span class="pill" data-tone="pass">Methods · Specification Analysis</span>
+                <span class="discipline-tag">Published 16 December 2026</span>
+              </div>
+              <p class="research-entry-meta">Research studies · Agent Sandbox · 19 July 2026</p>
+              <h3><a class="card-title-link" href="/research/not-observed/">The trouble with a quiet agent</a></h3>
+              <p>What evidence would justify saying an agent ignored a duplicate message?</p>
+              <div class="research-entry-foot">
+                <a class="project-link" href="/research/not-observed/">Read article</a>
+                <a class="project-link" href="/research/not-observed/article.pdf">PDF</a>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="cta-actions">
+          <a class="btn btn-primary" href="/research/#archive">Browse the research archive</a>
+          <a class="btn btn-ghost" href="/research/#tools">Selected projects &amp; tools</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; <span id="footer-year">2026</span> Michael Steven Langer &nbsp;·&nbsp; Alexandria, Egypt</p>
+    <ul class="footer-links">
+      <li><a href="/work/">Work</a></li>
+      <li><a href="/research/">Research</a></li>
+      <li><a href="/about/">About</a></li>
+      <li><a href="/education/">Education</a></li>
+      <li><a href="/#contact">Contact</a></li>
+    </ul>
+  </footer>
+
+  <script src="/assets/js/research-index.js"></script>
+</body>
+</html>

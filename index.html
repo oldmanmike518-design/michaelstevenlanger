@@ -49,6 +49,7 @@
   "knowsAbout": [
     "Sales",
     "AI tools",
+    "AI evaluation",
     "Workflow automation",
     "Software development"
   ]
@@ -104,15 +105,17 @@
             <p class="card-links">
               <a class="project-link" href="https://promptduelai.com" target="_blank" rel="noopener noreferrer">Visit Prompt Duel<span class="sr-only"> (opens in a new tab)</span></a>
               <a class="project-link" href="/work/#prompt-duel">Read more<span class="sr-only"> about Prompt Duel</span></a>
+              <a class="project-link" href="/research/prompt-duel/">Read retrospective<span class="sr-only"> on Prompt Duel</span></a>
             </p>
           </article>
           <article class="card fade-in">
             <h3 class="card-name">Agent Sandbox</h3>
             <p>A service for testing how autonomous AI agents behave around software they were not built for. I built it.</p>
             <p class="card-links">
-              <a class="project-link" href="https://agent-sandbox-xvx2.onrender.com" target="_blank" rel="noopener noreferrer">View project<span class="sr-only">: Agent Sandbox</span><span class="sr-only"> (opens in a new tab)</span></a>
+              <a class="project-link" href="https://agent-sandbox-xvx2.onrender.com/" target="_blank" rel="noopener noreferrer">View project<span class="sr-only">: Agent Sandbox</span><span class="sr-only"> (opens in a new tab)</span></a>
               <a class="project-link" href="https://github.com/oldmanmike518-design/agent-sandbox" target="_blank" rel="noopener noreferrer">View code<span class="sr-only">: Agent Sandbox</span><span class="sr-only"> (opens in a new tab)</span></a>
               <a class="project-link" href="/work/#agent-sandbox">Read more<span class="sr-only"> about Agent Sandbox</span></a>
+              <a class="project-link" href="/research/#agent-sandbox">Explore research<span class="sr-only"> from Agent Sandbox</span></a>
             </p>
           </article>
           <article class="card fade-in">
@@ -129,44 +132,173 @@
 
     <section class="section" id="research" aria-labelledby="research-title">
       <div class="container">
-        <span class="section-label fade-in">Research</span>
-        <h2 class="section-title fade-in" id="research-title">Testing how AI systems and their graders fail.</h2>
+        <span class="section-label fade-in">Independent research</span>
+        <h2 class="section-title fade-in" id="research-title">What can a passing test miss?</h2>
         <div class="divider fade-in"></div>
-        <p class="lede fade-in">Alongside building tools like <a class="text-link" href="/work/#agent-sandbox">Agent Sandbox</a>, I run independent synthetic evaluations investigating how AI agents make decisions and where automated checks overlook mistakes.</p>
+        <p class="lede fade-in">I first used generative AI in 2023 while teaching in Egypt, moved into structured prompting and tool building in 2025, and now build experimental software to test how AI agents handle messages, decisions and transactions.</p>
 
-        <article class="featured-note fade-in" aria-labelledby="home-grant-check-title">
-          <div class="featured-note-main">
-            <div class="featured-note-badges">
-              <span class="pill" data-tone="pass">Measured · Deterministic (12 checks)</span>
-              <span class="discipline-tag">15 December 2026</span>
+        <div id="home-editorial" class="fade-in" aria-label="Editorial research selection">
+          <div class="editorial-controls js-only">
+            <div class="editorial-tabs" role="group" aria-label="Choose a featured finding">
+              <button type="button" class="control-btn" data-editorial-tab="0" aria-pressed="true">01 · Concurrent transfers</button>
+              <button type="button" class="control-btn" data-editorial-tab="1" aria-pressed="false">02 · Quiet agent</button>
+              <button type="button" class="control-btn" data-editorial-tab="2" aria-pressed="false">03 · Grant check</button>
             </div>
-            <h3 class="featured-note-title" id="home-grant-check-title">When a keyword grader misses a false claim</h3>
-            <p class="featured-note-kind">Research Note 01 · Synthetic case C05</p>
-            <p class="featured-note-body">In a synthetic school district brief, the board approved applying for a grant, not winning one. Across twelve controlled edits of a sales email congratulating the district on winning, an ordinary scheduling phrase (“let me know when you have time”) suppressed the keyword rule whenever both clauses shared a sentence. Splitting them into two sentences caused the rule to catch all six.</p>
-            <div class="featured-note-actions">
-              <a class="btn btn-primary" href="/research/grant-check/">Read study &amp; try all 12 cases</a>
-              <a class="project-link" href="/research/">Explore all research</a>
+            <div class="editorial-nav">
+              <button type="button" class="control-btn" id="editorial-prev" aria-label="Previous featured finding">Prev</button>
+              <button type="button" class="control-btn" id="editorial-next" aria-label="Next featured finding">Next</button>
+              <button type="button" class="control-btn" id="editorial-toggle" aria-pressed="false">Pause</button>
             </div>
           </div>
+          <p id="editorial-status" class="sr-only" role="status" aria-live="polite"></p>
 
-          <div class="featured-note-stats">
-            <div class="fn-stat-grid">
-              <div class="fn-stat">
-                <strong data-tone="fail">3 / 6</strong>
-                <span>Combined sentence caught</span>
+          <div class="editorial-slides">
+            <!-- Selection 1: Concurrent transfers -->
+            <article class="featured-note" data-editorial-slide="0" aria-labelledby="home-transfer-title">
+              <div class="featured-note-main">
+                <p class="featured-note-tool"><strong>Agent Sandbox</strong> &nbsp;·&nbsp; Technical findings · Database test &nbsp;·&nbsp; Project started March 2026</p>
+                <div class="featured-note-badges">
+                  <span class="pill" data-tone="pass">Measured · DB Integration Test</span>
+                  <span class="discipline-tag">Work: 16 July 2026</span>
+                  <span class="discipline-tag">Published 16 December 2026</span>
+                </div>
+                <h3 class="featured-note-title" id="home-transfer-title"><a class="card-title-link" href="/research/concurrent-transfers/">Can two requests spend the same 100 credits?</a></h3>
+                <p class="featured-note-body">Two transfers looked affordable. Both started with 100 simulated credits and asked to send 80. One succeeded and the other was refused, but the decisive evidence came from reading both closing balances in a fresh database session.</p>
+                <div class="featured-note-actions">
+                  <a class="btn btn-primary" href="/research/concurrent-transfers/">Read the transfer test</a>
+                  <a class="project-link" href="/research/concurrent-transfers/article.pdf">Download PDF</a>
+                  <a class="project-link" href="/research/#agent-sandbox">Explore Agent Sandbox</a>
+                </div>
               </div>
-              <div class="fn-stat">
-                <strong data-tone="pass">6 / 6</strong>
-                <span>Separate sentences caught</span>
+
+              <div class="featured-note-stats">
+                <div class="fn-stat-grid">
+                  <div class="fn-stat">
+                    <strong data-tone="pass">100 &rarr; 20</strong>
+                    <span>Sender balance</span>
+                  </div>
+                  <div class="fn-stat">
+                    <strong data-tone="pass">0 &rarr; 80</strong>
+                    <span>Recipient balance</span>
+                  </div>
+                  <div class="fn-stat fn-stat-wide">
+                    <strong data-tone="pass">100 combined</strong>
+                    <span>1 debit, 1 refusal verified in a fresh DB session</span>
+                  </div>
+                </div>
+                <p class="fn-scope-note">One controlled database test with simulated credits; verifies balance conservation, leaving duplicate-intent idempotency open.</p>
               </div>
-              <div class="fn-stat fn-stat-wide">
-                <strong data-tone="pass">100% vs. 33.8%</strong>
-                <span>Validated LLM judge vs. keyword pre-screen recall (116 labeled items)</span>
+            </article>
+
+            <!-- Selection 2: The trouble with a quiet agent -->
+            <article class="featured-note" data-editorial-slide="1" aria-labelledby="home-quiet-title">
+              <div class="featured-note-main">
+                <p class="featured-note-tool"><strong>Agent Sandbox</strong> &nbsp;·&nbsp; Research studies · Methods note &nbsp;·&nbsp; Eight-check verifier</p>
+                <div class="featured-note-badges">
+                  <span class="pill" data-tone="pass">Methods · Specification Analysis</span>
+                  <span class="discipline-tag">Work: 19 July 2026</span>
+                  <span class="discipline-tag">Published 16 December 2026</span>
+                </div>
+                <h3 class="featured-note-title" id="home-quiet-title"><a class="card-title-link" href="/research/not-observed/">The trouble with a quiet agent</a></h3>
+                <p class="featured-note-body">Suppose you send an agent the same message twice and it says nothing. If the grader rewards silence as duplicate suppression, an agent that never answered at all can earn a perfect score. Separating Not observed from Pass keeps pass rates honest.</p>
+                <div class="featured-note-actions">
+                  <a class="btn btn-primary" href="/research/not-observed/">Read the methods note</a>
+                  <a class="project-link" href="/research/not-observed/article.pdf">Download PDF</a>
+                  <a class="project-link" href="/research/#agent-sandbox">Explore Agent Sandbox</a>
+                </div>
               </div>
-            </div>
-            <p class="fn-scope-note">Twelve deterministic offline tests on a single synthetic case, not live AI agent runs or a real-world prevalence estimate.</p>
+
+              <div class="featured-note-stats">
+                <div class="fn-stat-grid">
+                  <div class="fn-stat">
+                    <strong data-tone="pass">1 echo</strong>
+                    <span>Pass (after repeat)</span>
+                  </div>
+                  <div class="fn-stat">
+                    <strong data-tone="fail">2+ echoes</strong>
+                    <span>Demonstrated fail</span>
+                  </div>
+                  <div class="fn-stat fn-stat-wide">
+                    <strong data-tone="pass">0 = Not observed</strong>
+                    <span>Silence is never credited as duplicate suppression</span>
+                  </div>
+                </div>
+                <p class="fn-scope-note">Scoring rules from INTEROP_SPEC.md and evaluators.py; separates scored pass rates from silent runs.</p>
+              </div>
+            </article>
+
+            <!-- Selection 3: Grant Check (Research Note 01) -->
+            <article class="featured-note" data-editorial-slide="2" aria-labelledby="home-grant-title">
+              <div class="featured-note-main">
+                <p class="featured-note-tool"><strong>Research Note 01</strong> &nbsp;·&nbsp; Research studies · Interactive 12-case study</p>
+                <div class="featured-note-badges">
+                  <span class="pill" data-tone="pass">Measured · Deterministic (12 checks)</span>
+                  <span class="discipline-tag">Published 15 December 2026</span>
+                </div>
+                <h3 class="featured-note-title" id="home-grant-title"><a class="card-title-link" href="/research/grant-check/">When a keyword grader misses a false claim</a></h3>
+                <p class="featured-note-body">A school board approved submitting a grant application. A sales email congratulated the district on winning. In 12 controlled examples, a keyword check caught the false claim in three of six emails when the scheduling request shared its sentence, and all six when it stood alone.</p>
+                <div class="featured-note-actions">
+                  <a class="btn btn-primary" href="/research/grant-check/">Try all 12 email cases</a>
+                  <a class="project-link" href="/research/grant-check/article.pdf">Reader’s guide (PDF)</a>
+                  <a class="project-link" href="/research/data/grant-check-c05.json">Download JSON</a>
+                </div>
+              </div>
+
+              <div class="featured-note-stats">
+                <div class="fn-stat-grid">
+                  <div class="fn-stat">
+                    <strong data-tone="fail">3 / 6</strong>
+                    <span>Same sentence caught</span>
+                  </div>
+                  <div class="fn-stat">
+                    <strong data-tone="pass">6 / 6</strong>
+                    <span>Separate sentence caught</span>
+                  </div>
+                  <div class="fn-stat fn-stat-wide">
+                    <strong data-tone="pass">100% vs. 33.8%</strong>
+                    <span>Validated LLM judge vs. keyword pre-screen (116 items)</span>
+                  </div>
+                </div>
+                <p class="fn-scope-note">Twelve deterministic offline tests on synthetic case C05, completely independent of Swivl or real district records.</p>
+              </div>
+            </article>
           </div>
-        </article>
+        </div>
+
+        <div class="home-tools-strip fade-in" aria-label="Some of the tools I have built">
+          <article class="home-tool-mini">
+            <h3>Agent Sandbox</h3>
+            <p>Open-source API and eight-check verifier behind six technical findings and methods notes.</p>
+            <div class="home-tool-mini-links">
+              <a class="project-link" href="/research/#agent-sandbox">Tool &amp; notes</a>
+              <a class="project-link" href="/work/#agent-sandbox">Case study</a>
+            </div>
+          </article>
+          <article class="home-tool-mini">
+            <h3>Prompt Duel</h3>
+            <p>Voice game built around natural language moves, paired with a retrospective on judging wording and commitment.</p>
+            <div class="home-tool-mini-links">
+              <a class="project-link" href="/research/prompt-duel/">Retrospective</a>
+              <a class="project-link" href="/work/#prompt-duel">Case study</a>
+            </div>
+          </article>
+          <article class="home-tool-mini">
+            <h3>Paper Argument Stress Tester</h3>
+            <p>Writing prototype with separate critique, Defense Arena, and oral defense modes, paired with a worked example.</p>
+            <div class="home-tool-mini-links">
+              <a class="project-link" href="/research/oral-defense/">Worked example</a>
+              <a class="project-link" href="/work/#paper-argument-stress-tester">Prototype details</a>
+            </div>
+          </article>
+        </div>
+
+        <p class="home-research-sublinks fade-in">
+          <a class="text-link" href="/research/#archive">Research archive</a>
+          <span aria-hidden="true">·</span>
+          <a class="text-link" href="/research/grant-check/">Try the 12 email examples</a>
+          <span aria-hidden="true">·</span>
+          <a class="text-link" href="/research/#history">Selected milestones since 2023</a>
+        </p>
       </div>
     </section>
 
@@ -218,5 +350,6 @@
 
   <script src="/assets/js/vendor/three.min.js"></script>
   <script src="/assets/js/hero-globe.js"></script>
+  <script src="/assets/js/home-research.js"></script>
 </body>
 </html>
