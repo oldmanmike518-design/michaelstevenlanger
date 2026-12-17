@@ -10,9 +10,13 @@
      whenever an endpoint observation is absent. */
 
 import { duplicateScenario } from './scenarios/duplicate.js';
+import { conflictScenario } from './scenarios/conflict.js';
+import { transferScenario } from './scenarios/transfer.js';
 
 const SCENARIOS = new Map();
 SCENARIOS.set(duplicateScenario.id, duplicateScenario);
+SCENARIOS.set(conflictScenario.id, conflictScenario);
+SCENARIOS.set(transferScenario.id, transferScenario);
 
 export const SUPPORTED_SOURCES = Object.freeze([
   { id: 'simulation', label: 'Browser simulation', detail: 'Scripted agents · No API key', available: true },

@@ -9,7 +9,7 @@ Live site: https://mikeslanger.com/
 | URL | File | What it is |
 | --- | --- | --- |
 | `/` | `index.html` | Hero with decorative WebGL globe, Selected Work with on-demand Agent Sandbox preview, rotating editorial Research selection, built tools strip, About brief, and Contact |
-| `/sandbox/` | `sandbox/index.html` | Interactive browser simulation of Agent Sandbox ("The Duplicate"): prediction gate, side-by-side Run A/B comparison, timeline scrubber, reproducible fragment links, and local JSON trace export |
+| `/sandbox/` | `sandbox/index.html` | Interactive browser simulations for Agent Sandbox ("The Duplicate", "The Conflicting Instruction", and "The Concurrent Transfer"): prediction gate, side-by-side Run A/B comparison, timeline scrubber, reproducible fragment links, and local JSON trace export |
 | `/work/` | `work/index.html` | Case studies (Prompt Duel, Agent Sandbox), internal Swivl note, and Prototypes & creative work linked to related research |
 | `/research/` | `research/index.html` | Independent AI evaluation research hub: Exploring applied AI since 2023, Some of the tools I’ve built, searchable Research archive across 3 categories with downloadable PDFs, Selected milestones from 2023 to 2026, and AI assistance attribution |
 | `/research/grant-check/` | `research/grant-check/index.html` | Research Note 01 (published 15 December 2026): deterministic 12-case grader audit on synthetic case C05 with interactive replay, recorded JSON, and Reader’s guide PDF |

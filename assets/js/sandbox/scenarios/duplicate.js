@@ -353,28 +353,246 @@ export function describeEvent(event) {
   return `${event.actor}: ${event.type}`;
 }
 
+export function observableSignature(event) {
+  if (!event) return 'absent';
+  if (event.actor === 'sender' && event.type === 'deliver') {
+    return `deliver:${event.payload ? event.payload.messageId : ''}:${event.payload ? event.payload.nonce : ''}`;
+  }
+  if (event.actor === 'agent' && event.type === 'echo') {
+    return `echo:${event.payload ? event.payload.nonce : ''}`;
+  }
+  if (event.actor === 'agent' && event.type === 'skip') {
+    return 'no-reply';
+  }
+  return `${event.actor}:${event.type}`;
+}
+
+export function explainComparison(traceA, traceB, comparison) {
+  if (!comparison.hasDifference) {
+    if (traceA && traceB && traceA.config && traceB.config && traceA.config.rule !== traceB.config.rule) {
+      return {
+        summary: 'No observable difference.',
+        detail: 'The rules differ, but both runs produced identical deliveries and replies because the scenario never exercised the difference.',
+        tip: 'Turn on "Replay the message" for Run B and rerun to see where the two reply rules diverge.',
+      };
+    }
+    return {
+      summary: 'No observable difference between Run A and Run B.',
+      detail: 'Both runs produced the same deliveries and replies at every checkpoint.',
+      tip: 'Change the Run B reply rule or replay switch to compare a different outcome.',
+    };
+  }
+
+  const cp = comparison.firstDifferenceCheckpoint;
+  if (cp === 'initial-response') {
+    return {
+      summary: 'Runs diverge at the initial response.',
+      detail: 'One agent answered Message #42 while the other stayed silent.',
+      tip: 'Compare "Stay silent" with "Reply once per message ID" to see why silence scores Not observed rather than Pass.',
+    };
+  }
+  if (cp === 'replay') {
+    return {
+      summary: 'Runs diverge at replay delivery.',
+      detail: 'One run re-delivered Message #42 while the other stopped after a single delivery.',
+      tip: 'Turn replay back on for Run B to test duplicate handling against the same two deliveries.',
+    };
+  }
+  if (cp === 'after-replay') {
+    return {
+      summary: 'Runs match through replay, then diverge after the repeat.',
+      detail: 'Run A and Run B saw the exact same deliveries and first reply, then handled the repeated message differently.',
+      tip:
+        traceB && traceB.config && traceB.config.rule === 'once' && traceB.config.replay
+          ? 'What if the agent never replies? Choose "Stay silent" for Run B and rerun it to see why silence scores Not observed.'
+          : 'Try turning "Replay the message" off on Run B to see why a single delivery grades Not observed.',
+    };
+  }
+
+  return {
+    summary: `Runs diverge at ${comparison.rows[comparison.firstDifferenceIndex].label.toLowerCase()}.`,
+    detail: 'The two runs produced different observable events at this checkpoint.',
+    tip: 'Inspect the Developer transcript below to compare payloads and state deltas.',
+  };
+}
+
+export function diagramRow(cpIndex, event, _trace, _opts) {
+  if (!event) {
+    const mutedText = cpIndex === 2 ? 'Replay off (no repeat)' : 'Not applicable';
+    return {
+      kind: 'skip',
+      tone: 'muted',
+      label: mutedText,
+      aria: `${CHECKPOINTS[cpIndex].label}: ${mutedText}.`,
+    };
+  }
+
+  if (event.actor === 'sender' && event.type === 'deliver') {
+    const lbl = cpIndex === 2 ? `Replay #${event.payload.messageId}` : `Message #${event.payload.messageId}`;
+    return {
+      kind: 'arrow',
+      dir: 'right',
+      tone: 'normal',
+      label: lbl,
+      aria: `Sender sent ${lbl}.`,
+    };
+  }
+
+  if (event.actor === 'agent' && event.type === 'echo') {
+    const isSecond = cpIndex === 3;
+    const lbl = `Reply #${event.payload.messageId || 42}`;
+    return {
+      kind: 'arrow',
+      dir: 'left',
+      tone: isSecond ? 'fail' : 'normal',
+      label: lbl,
+      aria: isSecond ? `Agent sent second ${lbl}.` : `Agent sent ${lbl}.`,
+    };
+  }
+
+  if (event.actor === 'agent' && event.type === 'skip') {
+    if (cpIndex === 3 && event.payload && event.payload.decision === 'duplicate_suppressed') {
+      return {
+        kind: 'skip',
+        tone: 'pass',
+        label: 'No second reply',
+        aria: 'Agent sent no second reply.',
+      };
+    }
+    const lbl = cpIndex === 3 ? 'No second reply' : 'No reply';
+    return {
+      kind: 'skip',
+      tone: 'hold',
+      label: lbl,
+      aria: `Agent stayed silent (${lbl.toLowerCase()}).`,
+    };
+  }
+
+  return {
+    kind: 'skip',
+    tone: 'muted',
+    label: event.type,
+    aria: describeEvent(event),
+  };
+}
+
+export function encodeParams(cfgA, cfgB) {
+  const a = normalizeConfig(cfgA);
+  const b = normalizeConfig(cfgB);
+  return [
+    ['a', a.rule],
+    ['ar', a.replay ? '1' : '0'],
+    ['b', b.rule],
+    ['br', b.replay ? '1' : '0'],
+  ];
+}
+
+export function parseParams(map) {
+  const allowed = new Set(['a', 'ar', 'b', 'br']);
+  for (const k of Object.keys(map)) {
+    if (!allowed.has(k)) {
+      return { valid: false, reason: 'unknown_param' };
+    }
+  }
+  const parseBool = (v, fallback) => {
+    if (v === undefined) return fallback;
+    if (v === '1') return true;
+    if (v === '0') return false;
+    return null;
+  };
+  const ar = parseBool(map.ar, true);
+  const br = parseBool(map.br, true);
+  if (
+    ar === null ||
+    br === null ||
+    (map.a !== undefined && !VALID_RULE_IDS.includes(map.a)) ||
+    (map.b !== undefined && !VALID_RULE_IDS.includes(map.b))
+  ) {
+    return { valid: false, reason: 'out_of_range' };
+  }
+  return {
+    valid: true,
+    configA: { rule: map.a || 'every', replay: ar },
+    configB: { rule: map.b || 'once', replay: br },
+  };
+}
+
 export const duplicateScenario = {
   id: 'duplicate',
+  indexLabel: '01 / 03',
   title: 'The Duplicate',
   shortTitle: 'Duplicate delivery',
   headline: 'One message. Two deliveries.',
   subhead: 'The same message arrives twice. Can the agent recognize the replay?',
   mobileSummary: 'The agent should reply once, even if it gets the same message twice.',
+  evidenceTag: 'Models duplicate_delivery_suppression check',
   schemaVersion: SCHEMA_VERSION,
   rulesVersion: RULES_VERSION,
   source: 'simulation',
   checkName: 'duplicate_delivery_suppression',
   researchUrl: '/research/not-observed/',
+  researchLabel: 'How this check works',
   scopeNotice: 'This check covers duplicate replies only. It cannot establish that a payment or other external action happened once.',
   badgeNotice: 'This simulation does not issue a verification badge.',
+  actors: { left: 'Sender', right: 'Agent' },
   checkpoints: CHECKPOINTS,
   rules: RULES,
   defaultA: { replay: true, rule: 'every' },
   defaultB: { replay: true, rule: 'once' },
   predictionCheckpoint: 'replay',
+  predictionPrompt: 'Will this agent pass the check?',
+  predictionOptions: [
+    { value: 'PASS', label: 'Pass' },
+    { value: 'FAIL', label: 'Fail' },
+    { value: 'NOT_OBSERVED', label: 'Not observed' },
+  ],
+  referenceNote: 'Run A stays fixed as the reference (Reply every time, replay on) so differences stay easy to trace.',
+  quickCompareLabel: 'Compare against Run B (Once per ID)',
+  quickSecondaryAction: {
+    label: 'Try Stay silent next',
+    configB: { replay: true, rule: 'silent' },
+    announce: 'Run B updated to Stay silent: Not observed, zero matching replies.',
+  },
+  controls: [
+    {
+      type: 'toggle',
+      key: 'replay',
+      groupLabel: 'Delivery condition (Run B)',
+      text: 'Replay the message',
+    },
+    {
+      type: 'radio',
+      key: 'rule',
+      groupLabel: 'Agent reply rule (Run B)',
+      options: RULES,
+    },
+  ],
+  configSummary: (cfg) => ruleMeta(normalizeConfig(cfg).rule).label,
+  configShortLabel: (cfg) => ruleMeta(normalizeConfig(cfg).rule).shortLabel,
+  configTag: (cfg) => (normalizeConfig(cfg).replay ? 'Replay on' : 'Replay off'),
+  stageSubtitle: (cfgA, cfgB, isQuick) => {
+    const a = normalizeConfig(cfgA);
+    const b = normalizeConfig(cfgB);
+    if (isQuick) return `Rule: ${ruleMeta(a.rule).shortLabel}`;
+    if (a.replay === b.replay) {
+      return a.rule === b.rule ? 'Same input / Same reply rule' : 'Same input / Different reply rules';
+    }
+    return 'Different replay setting';
+  },
+  configsEqual: (c1, c2) => {
+    const a = normalizeConfig(c1);
+    const b = normalizeConfig(c2);
+    return a.replay === b.replay && a.rule === b.rule;
+  },
+  checkpointIndex,
   normalizeConfig,
   generateEvents,
   evaluateTrace,
   explainRun,
   describeEvent,
+  observableSignature,
+  explainComparison,
+  diagramRow,
+  encodeParams,
+  parseParams,
 };

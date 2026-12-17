@@ -1,6 +1,9 @@
 /* Accessible SVG sequence diagram renderer for Agent Sandbox runs.
    Strict CSP compliant (zero inline style attributes; pure SVG attributes
-   and CSS classes). Never leaks unrevealed outcomes into DOM or ARIA text. */
+   and CSS classes). Never leaks unrevealed outcomes into DOM or ARIA text.
+   Delegates actor headers and row visual descriptors to the active scenario. */
+
+import { getScenario } from './engine.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -18,28 +21,32 @@ const RIGHT_X = 344;
 const MID_X = (LEFT_X + RIGHT_X) / 2;
 const ROW_YS = [76, 118, 160, 202];
 
+function arrowToneClasses(tone) {
+  if (tone === 'fail') {
+    return { line: 'sb-svg-arrow-fail', dot: 'sb-svg-dot-fail', text: 'sb-svg-label-fail' };
+  }
+  if (tone === 'pass') {
+    return { line: 'sb-svg-arrow-pass-solid', dot: 'sb-svg-dot-pass', text: 'sb-svg-label-pass' };
+  }
+  if (tone === 'hold') {
+    return { line: 'sb-svg-arrow-hold-solid', dot: 'sb-svg-dot-hold', text: 'sb-svg-label-hold' };
+  }
+  return { line: '', dot: 'sb-svg-dot', text: '' };
+}
+
 function drawArrow(svg, y, dir, tone, label, animate) {
   const fromX = dir === 'right' ? LEFT_X : RIGHT_X;
   const toX = dir === 'right' ? RIGHT_X : LEFT_X;
-  const lineClass = [
-    'sb-svg-arrow',
-    tone === 'fail' ? 'sb-svg-arrow-fail' : '',
-    animate ? 'sb-svg-animate-line' : '',
-  ]
+  const tones = arrowToneClasses(tone);
+
+  const lineClass = ['sb-svg-arrow', tones.line, animate ? 'sb-svg-animate-line' : '']
     .filter(Boolean)
     .join(' ');
 
   svg.appendChild(svgEl('line', { x1: fromX, y1: y, x2: toX, y2: y, class: lineClass }));
 
   // Start dot
-  svg.appendChild(
-    svgEl('circle', {
-      cx: fromX,
-      cy: y,
-      r: 3.2,
-      class: tone === 'fail' ? 'sb-svg-dot-fail' : 'sb-svg-dot',
-    })
-  );
+  svg.appendChild(svgEl('circle', { cx: fromX, cy: y, r: 3.2, class: tones.dot }));
 
   // Arrowhead
   const headPath =
@@ -49,12 +56,12 @@ function drawArrow(svg, y, dir, tone, label, animate) {
   svg.appendChild(
     svgEl('path', {
       d: headPath,
-      class: tone === 'fail' ? 'sb-svg-arrow sb-svg-arrow-fail' : 'sb-svg-arrow',
+      class: ['sb-svg-arrow', tones.line].filter(Boolean).join(' '),
     })
   );
 
-  // Label pill centered over line
-  const bgW = Math.max(88, label.length * 7.6 + 18);
+  // Label pill centered over line (clamped cleanly between actor lifelines)
+  const bgW = Math.min(254, Math.max(88, label.length * 7.1 + 18));
   svg.appendChild(
     svgEl('rect', {
       x: MID_X - bgW / 2,
@@ -72,7 +79,7 @@ function drawArrow(svg, y, dir, tone, label, animate) {
         x: MID_X,
         y: y + 4,
         'text-anchor': 'middle',
-        class: tone === 'fail' ? 'sb-svg-label sb-svg-label-fail' : 'sb-svg-label',
+        class: ['sb-svg-label', tones.text].filter(Boolean).join(' '),
       },
       label
     )
@@ -89,7 +96,6 @@ function drawSkipLine(svg, y, tone, label) {
 
   svg.appendChild(svgEl('line', { x1: LEFT_X, y1: y, x2: RIGHT_X - 14, y2: y, class: cls }));
 
-  // Circle-minus icon on Agent side (matches mockup)
   if (tone === 'pass' || tone === 'hold') {
     const strokeCls = tone === 'pass' ? 'sb-svg-arrow-pass' : 'sb-svg-arrow-hold';
     svg.appendChild(
@@ -114,7 +120,7 @@ function drawSkipLine(svg, y, tone, label) {
     );
   }
 
-  const bgW = Math.max(112, label.length * 7.3 + 18);
+  const bgW = Math.min(254, Math.max(112, label.length * 6.9 + 18));
   svg.appendChild(
     svgEl('rect', {
       x: MID_X - bgW / 2,
@@ -150,9 +156,11 @@ function drawPromptLine(svg, y, text) {
 }
 
 /**
- * Render Sender <-> Agent sequence diagram into container.
+ * Render Actor-Left <-> Actor-Right sequence diagram into container.
  * options:
  * - trace: completed run trace (events only rendered up to maxCheckpointIndex!)
+ * - scenario: optional scenario object (inferred from trace.scenario if omitted)
+ * - checkpoints: checkpoint array
  * - maxCheckpointIndex: 0..3 (inclusive)
  * - activeCheckpointIndex: 0..3
  * - diffCheckpointIndex: -1 or 0..3 (only highlighted when revealed)
@@ -169,6 +177,13 @@ export function renderSequenceDiagram(container, options) {
     pausedForPrediction = false,
     animateStepIndex = -1,
   } = options;
+
+  const scenario =
+    options.scenario ||
+    (trace && trace.scenario ? getScenario(trace.scenario) : getScenario('duplicate'));
+
+  const actors = (scenario && scenario.actors) || { left: 'Sender', right: 'Agent' };
+  const cps = checkpoints || (scenario ? scenario.checkpoints : []);
 
   while (container.firstChild) container.removeChild(container.firstChild);
 
@@ -191,15 +206,17 @@ export function renderSequenceDiagram(container, options) {
   svg.appendChild(svgEl('line', { x1: RIGHT_X, y1: 42, x2: RIGHT_X, y2: 222, class: 'sb-svg-lifeline' }));
 
   // Actor header pills
-  svg.appendChild(svgEl('rect', { x: LEFT_X - 42, y: 12, width: 84, height: 28, rx: 6, class: 'sb-svg-node-bg' }));
-  svg.appendChild(svgEl('text', { x: LEFT_X, y: 30, 'text-anchor': 'middle', class: 'sb-svg-node-text' }, 'Sender'));
-  svg.appendChild(svgEl('rect', { x: RIGHT_X - 42, y: 12, width: 84, height: 28, rx: 6, class: 'sb-svg-node-bg' }));
-  svg.appendChild(svgEl('text', { x: RIGHT_X, y: 30, 'text-anchor': 'middle', class: 'sb-svg-node-text' }, 'Agent'));
+  const leftW = Math.max(84, actors.left.length * 8.2 + 22);
+  const rightW = Math.max(84, actors.right.length * 8.2 + 22);
+  svg.appendChild(svgEl('rect', { x: LEFT_X - leftW / 2, y: 12, width: leftW, height: 28, rx: 6, class: 'sb-svg-node-bg' }));
+  svg.appendChild(svgEl('text', { x: LEFT_X, y: 30, 'text-anchor': 'middle', class: 'sb-svg-node-text' }, actors.left));
+  svg.appendChild(svgEl('rect', { x: RIGHT_X - rightW / 2, y: 12, width: rightW, height: 28, rx: 6, class: 'sb-svg-node-bg' }));
+  svg.appendChild(svgEl('text', { x: RIGHT_X, y: 30, 'text-anchor': 'middle', class: 'sb-svg-node-text' }, actors.right));
 
   const visibleLimit = pausedForPrediction ? 2 : maxCheckpointIndex;
 
-  for (let i = 0; i < checkpoints.length; i += 1) {
-    const cp = checkpoints[i];
+  for (let i = 0; i < cps.length; i += 1) {
+    const cp = cps[i];
     const y = ROW_YS[i];
 
     // Highlight active or first-difference band (never show diff band before reveal!)
@@ -211,7 +228,7 @@ export function renderSequenceDiagram(container, options) {
 
     if (pausedForPrediction && i === 3) {
       drawPromptLine(svg, y, 'What happens next?');
-      describedSteps.push('Paused before revealing the agent response.');
+      describedSteps.push('Paused before revealing the outcome.');
       continue;
     }
 
@@ -219,33 +236,14 @@ export function renderSequenceDiagram(container, options) {
 
     const ev = eventMap[cp.id] || null;
     const shouldAnimate = i === animateStepIndex;
+    const rowSpec = scenario.diagramRow(i, ev, trace, { pausedForPrediction });
 
-    if (!ev) {
-      const mutedText = i === 2 ? 'Replay off (no repeat)' : 'Not applicable';
-      drawSkipLine(svg, y, 'muted', mutedText);
-      describedSteps.push(`${cp.label}: ${mutedText}.`);
-      continue;
+    if (rowSpec.kind === 'arrow') {
+      drawArrow(svg, y, rowSpec.dir, rowSpec.tone, rowSpec.label, shouldAnimate);
+    } else {
+      drawSkipLine(svg, y, rowSpec.tone, rowSpec.label);
     }
-
-    if (ev.actor === 'sender' && ev.type === 'deliver') {
-      const lbl = i === 2 ? `Replay #${ev.payload.messageId}` : `Message #${ev.payload.messageId}`;
-      drawArrow(svg, y, 'right', 'normal', lbl, shouldAnimate);
-      describedSteps.push(`Sender sent ${lbl}.`);
-    } else if (ev.actor === 'agent' && ev.type === 'echo') {
-      const isSecond = i === 3;
-      const lbl = `Reply #${ev.payload.messageId || 42}`;
-      drawArrow(svg, y, 'left', isSecond ? 'fail' : 'normal', lbl, shouldAnimate);
-      describedSteps.push(isSecond ? `Agent sent second ${lbl}.` : `Agent sent ${lbl}.`);
-    } else if (ev.actor === 'agent' && ev.type === 'skip') {
-      if (i === 3 && ev.payload && ev.payload.decision === 'duplicate_suppressed') {
-        drawSkipLine(svg, y, 'pass', 'No second reply');
-        describedSteps.push('Agent sent no second reply.');
-      } else {
-        const lbl = i === 3 ? 'No second reply' : 'No reply';
-        drawSkipLine(svg, y, 'hold', lbl);
-        describedSteps.push(`Agent stayed silent (${lbl.toLowerCase()}).`);
-      }
-    }
+    describedSteps.push(rowSpec.aria);
   }
 
   svg.setAttribute('aria-label', `Sequence diagram: ${describedSteps.join(' ')}`);

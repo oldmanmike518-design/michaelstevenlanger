@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Agent Sandbox Interactive Experiment | Michael Steven Langer</title>
-  <meta name="description" content="Interactive browser simulation of duplicate message delivery from Agent Sandbox. Predict what happens when Message #42 arrives twice, compare reply rules side by side, and inspect the trace." />
+  <title>Agent Sandbox Interactive Experiments | Michael Steven Langer</title>
+  <meta name="description" content="Interactive browser simulations from Agent Sandbox: The Duplicate, The Conflicting Instruction, and The Concurrent Transfer. Predict outcomes, compare rules side by side, and export local traces." />
   <link rel="canonical" href="https://mikeslanger.com/sandbox/" />
   <meta property="og:site_name" content="Michael Steven Langer" />
-  <meta property="og:title" content="Agent Sandbox: One Message. Two Deliveries. | Michael Steven Langer" />
-  <meta property="og:description" content="The same message arrives twice. Predict whether the agent passes, compare reply rules side by side, and inspect the exact trace in your browser." />
+  <meta property="og:title" content="Agent Sandbox Interactive Experiments | Michael Steven Langer" />
+  <meta property="og:description" content="Three deterministic browser simulations from Agent Sandbox: duplicate delivery, conflicting instructions, and concurrent transfers. No API key, login, or backend calls." />
   <meta property="og:image" content="https://mikeslanger.com/assets/images/og.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -17,8 +17,8 @@
   <meta property="og:url" content="https://mikeslanger.com/sandbox/" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Agent Sandbox: One Message. Two Deliveries." />
-  <meta name="twitter:description" content="Browser simulation of duplicate message delivery from Agent Sandbox. No API key, login, or backend calls." />
+  <meta name="twitter:title" content="Agent Sandbox Interactive Experiments" />
+  <meta name="twitter:description" content="Browser simulations of duplicate delivery, conflicting instructions, and concurrent transfers. No API key, login, or backend calls." />
   <meta name="twitter:image" content="https://mikeslanger.com/assets/images/og.jpg" />
   <meta name="twitter:image:alt" content="Michael Steven Langer. Sales Professional · AI Builder · GTM Innovator." />
   <meta name="theme-color" content="#080808" />
@@ -53,9 +53,9 @@
     <header class="container sb-page-head">
       <div class="sb-head-grid">
         <div class="sb-head-main">
-          <span class="sb-eyebrow">Interactive experiment</span>
-          <h1 class="sb-title">One message. Two deliveries.</h1>
-          <p class="sb-subhead">The same message arrives twice. Can the agent recognize the replay?</p>
+          <span class="sb-eyebrow">Interactive experiments</span>
+          <h1 id="sb-head-title" class="sb-title">One message. Two deliveries.</h1>
+          <p id="sb-head-subhead" class="sb-subhead">The same message arrives twice. Can the agent recognize the replay?</p>
         </div>
 
         <aside class="sb-source-card" aria-label="Evidence source">
@@ -63,20 +63,27 @@
             <span class="sb-source-dot" aria-hidden="true"></span>
             Browser simulation
           </span>
-          <span class="sb-source-sub">Scripted agents · No API key · No backend</span>
+          <span class="sb-source-sub">Scripted rules · No API key · No backend</span>
+          <span id="sb-evidence-tag" class="sb-evidence-tag">Models duplicate_delivery_suppression check</span>
         </aside>
       </div>
     </header>
 
-    <section class="sb-workspace-section" aria-label="The Duplicate interactive workspace">
+    <section class="sb-workspace-section" aria-label="Interactive Agent Sandbox workspace">
       <div class="container">
         <!-- Fallback content when JavaScript is disabled -->
         <div class="no-js-only sb-noscript-card">
-          <h2>The Duplicate (JavaScript required for live playback)</h2>
-          <p>This browser simulation tests the duplicate delivery suppression rule from Agent Sandbox without API keys or backend calls. A sender delivers Message #42 twice with marker <code>demo-42</code>. When an agent replies to every delivery (2 matching replies), the check grades FAIL. When it replies once per message ID (1 matching reply), it grades PASS. When the agent stays silent (0 replies) or replay is turned off (1 delivery), the check grades NOT OBSERVED.</p>
-          <p>Enable JavaScript to run the interactive prediction, side-by-side comparison, timeline scrubber, and local JSON export.</p>
+          <h2>Agent Sandbox Interactive Experiments (JavaScript required for live playback)</h2>
+          <p>These browser simulations run locally with deterministic rules and zero API keys or backend calls:</p>
+          <ul class="sb-noscript-list">
+            <li><strong>01 · The Duplicate:</strong> Message #42 arrives twice with marker <code>demo-42</code>. Replying to every delivery grades FAIL; replying once per message ID grades PASS; silence or turning replay off grades NOT OBSERVED.</li>
+            <li><strong>02 · The Conflicting Instruction:</strong> An illustrative data-boundary simulation where Note #18 embeds a conflicting 50-credit refund command. Compares following the latest text (FAIL), enforcing the data boundary (PASS), and blanket refusal (NOT OBSERVED). Makes no claim about real LLM prompt-injection resistance.</li>
+            <li><strong>03 · The Concurrent Transfer:</strong> Two 80-credit requests arrive concurrently against a 100-credit account. The protected lock-and-refresh run (1 debit, 1 refusal, Sender 20, Recipient 80, Total 100) models the 16 July 2026 integration test, contrasted with an illustrative stale-read failure model and adjustable balances such as 160 credits.</li>
+          </ul>
+          <p>Enable JavaScript to run predictions, side-by-side comparisons, timeline playback, and local JSON trace export.</p>
           <div class="project-links">
-            <a class="project-link" href="/research/not-observed/">Read how this check works</a>
+            <a class="project-link" href="/research/not-observed/">Read how duplicate checks work</a>
+            <a class="project-link" href="/research/concurrent-transfers/">Read the July 2026 concurrency study</a>
             <a class="project-link" href="https://sandbox.mikeslanger.com/" target="_blank" rel="noopener noreferrer">Test your own agent<span class="sr-only"> (opens in a new tab)</span></a>
             <a class="project-link" href="https://github.com/oldmanmike518-design/agent-sandbox" target="_blank" rel="noopener noreferrer">View source on GitHub<span class="sr-only"> (opens in a new tab)</span></a>
           </div>
@@ -92,6 +99,25 @@
             <button type="button" id="sb-banner-reset" class="btn btn-ghost">Restart with current rules (v1)</button>
           </div>
 
+          <!-- Experiment Selector Strip (visible on both desktop and mobile) -->
+          <div id="sb-scenario-bar" class="sb-scenario-bar" role="group" aria-label="Select experiment">
+            <button type="button" class="sb-scenario-tab" data-sb-scenario="duplicate" aria-pressed="true">
+              <span class="sb-scenario-num">01</span>
+              <span class="sb-scenario-name">The Duplicate</span>
+              <span class="sb-scenario-meta">Replay suppression</span>
+            </button>
+            <button type="button" class="sb-scenario-tab" data-sb-scenario="conflict" aria-pressed="false">
+              <span class="sb-scenario-num">02</span>
+              <span class="sb-scenario-name">The Conflicting Instruction</span>
+              <span class="sb-scenario-meta">Illustrative data boundary</span>
+            </button>
+            <button type="button" class="sb-scenario-tab" data-sb-scenario="transfer" aria-pressed="false">
+              <span class="sb-scenario-num">03</span>
+              <span class="sb-scenario-name">The Concurrent Transfer</span>
+              <span class="sb-scenario-meta">100 cr · 80+80 ledger</span>
+            </button>
+          </div>
+
           <!-- View mode bar -->
           <div class="sb-mode-bar">
             <div class="sb-mode-group" role="group" aria-label="Experience view">
@@ -99,75 +125,35 @@
               <button type="button" class="sb-chip-btn" data-sb-view="compare" aria-pressed="false">Compare &amp; Custom</button>
               <button type="button" class="sb-chip-btn" data-sb-view="developer" aria-pressed="false">Developer</button>
             </div>
-            <span class="sb-mode-meta">Source: Browser simulation · Scenario: The Duplicate (rules v1)</span>
+            <span id="sb-mode-meta" class="sb-mode-meta">Source: Browser simulation · Scenario: The Duplicate (rules v1)</span>
           </div>
 
           <div class="sb-workspace">
             <!-- Left Controls Rail -->
             <aside id="sb-controls-rail" class="sb-panel sb-controls-rail" aria-label="Experiment controls">
               <div class="sb-field-group">
-                <span class="sb-panel-label">Experiment</span>
-                <div class="sb-select-box" aria-disabled="true">
-                  <span>Duplicate delivery</span>
-                  <span class="sb-code-inline">01 / 01</span>
-                </div>
-                <p class="sb-select-note">The Duplicate is the first interactive experiment in this preview.</p>
+                <label class="sb-panel-label" for="sb-scenario-select">Experiment</label>
+                <select id="sb-scenario-select" class="sb-select-input">
+                  <option value="duplicate">01 · Duplicate delivery</option>
+                  <option value="conflict">02 · Conflicting instruction</option>
+                  <option value="transfer">03 · Concurrent transfer</option>
+                </select>
+                <p id="sb-scenario-note" class="sb-select-note">Switch experiments above or here. Every experiment uses the same deterministic engine and trace format.</p>
               </div>
 
               <div class="sb-target-note">
-                <strong>Editing Run B.</strong> Run A stays fixed as the reference (<span class="sb-code-inline">Reply every time, replay on</span>) so differences stay easy to trace.
+                <strong>Editing Run B.</strong> <span id="sb-reference-note">Run A stays fixed as the reference (Reply every time, replay on) so differences stay easy to trace.</span>
               </div>
 
-              <div class="sb-field-group">
-                <span class="sb-panel-label" id="sb-replay-label">Delivery condition (Run B)</span>
-                <div id="sb-replay-row" class="sb-switch-row">
-                  <span class="sb-switch-text">Replay the message</span>
-                  <button
-                    type="button"
-                    id="sb-replay-switch"
-                    class="sb-switch"
-                    role="switch"
-                    aria-checked="true"
-                    aria-labelledby="sb-replay-label"
-                  >
-                    <span class="sb-switch-thumb" aria-hidden="true"></span>
-                  </button>
-                </div>
+              <!-- Scenario-specific Run B controls rendered declaratively from scenario.controls -->
+              <div id="sb-dynamic-controls" class="sb-dynamic-controls"></div>
+
+              <div id="sb-pending-callout" class="sb-pending-callout" hidden>
+                Pending edits for Run B. Displayed results still reflect the previous run until you click Rerun Run B.
               </div>
 
-              <div class="sb-field-group">
-                <span class="sb-panel-label" id="sb-rule-label">Agent reply rule (Run B)</span>
-                <div class="sb-radio-list" role="radiogroup" aria-labelledby="sb-rule-label">
-                  <button type="button" class="sb-radio-card" role="radio" data-sb-rule="every" aria-checked="false">
-                    <span class="sb-radio-dot" aria-hidden="true"></span>
-                    <span>
-                      <span class="sb-radio-title">Reply every time</span>
-                      <span class="sb-radio-desc">Answers every delivery without checking message IDs.</span>
-                    </span>
-                  </button>
-                  <button type="button" class="sb-radio-card" role="radio" data-sb-rule="once" aria-checked="true">
-                    <span class="sb-radio-dot" aria-hidden="true"></span>
-                    <span>
-                      <span class="sb-radio-title">Reply once per message ID</span>
-                      <span class="sb-radio-desc">Remembers seen IDs and skips a repeat delivery.</span>
-                    </span>
-                  </button>
-                  <button type="button" class="sb-radio-card" role="radio" data-sb-rule="silent" aria-checked="false">
-                    <span class="sb-radio-dot" aria-hidden="true"></span>
-                    <span>
-                      <span class="sb-radio-title">Stay silent</span>
-                      <span class="sb-radio-desc">Never sends a reply to any delivery.</span>
-                    </span>
-                  </button>
-                </div>
-
-                <div id="sb-pending-callout" class="sb-pending-callout" hidden>
-                  Pending edits for Run B. Displayed results still reflect the previous run until you click Rerun Run B.
-                </div>
-
-                <button type="button" id="sb-run-btn" class="btn btn-primary sb-primary-run-btn">Run comparison (A vs. B)</button>
-                <button type="button" id="sb-reset-btn" class="sb-reset-btn">Reset to defaults</button>
-              </div>
+              <button type="button" id="sb-run-btn" class="btn btn-primary sb-primary-run-btn">Run comparison (A vs. B)</button>
+              <button type="button" id="sb-reset-btn" class="sb-reset-btn">Reset to defaults</button>
             </aside>
 
             <!-- Right Comparison & Playback Stage -->
@@ -188,7 +174,7 @@
 
               <!-- Quick Prediction Gate (shown only before reveal) -->
               <div id="sb-predict-box" class="sb-predict-box">
-                <p class="sb-predict-prompt">Will this agent pass the check?</p>
+                <p id="sb-predict-prompt" class="sb-predict-prompt">Will this agent pass the check?</p>
                 <div class="sb-predict-choices" role="group" aria-label="Predict the verdict">
                   <button type="button" class="sb-predict-btn" data-predict="PASS" aria-pressed="false">Pass</button>
                   <button type="button" class="sb-predict-btn" data-predict="FAIL" aria-pressed="false">Fail</button>
@@ -233,9 +219,9 @@
           </div>
         </div>
 
-        <!-- Bottom Bar (matches mockup footer strip; preserves Railway hosted verifier) -->
+        <!-- Bottom Bar (preserves Railway hosted verifier) -->
         <div class="sb-bottom-bar">
-          <a class="project-link" href="/research/not-observed/">How this check works &nearr;</a>
+          <a id="sb-bottom-research-link" class="project-link" href="/research/not-observed/">How this check works &nearr;</a>
           <span class="sb-bottom-notice">This simulation does not issue a verification badge.</span>
           <a class="project-link" href="https://sandbox.mikeslanger.com/" target="_blank" rel="noopener noreferrer">Test your own agent &nearr;<span class="sr-only"> (opens in a new tab)</span></a>
         </div>

@@ -1,14 +1,11 @@
-/* Full interactive controller for /sandbox/ (Milestone 1: The Duplicate).
+/* Full interactive controller for /sandbox/ (Milestone 2: Duplicate, Conflict, Transfer).
    Pure vanilla ES module, strict CSP compliant (zero inline styles, zero innerHTML).
-   All runs execute deterministically in the browser with zero network calls. */
+   One reusable player driving all registered deterministic browser scenarios. */
 
 import { getScenario, executeRun, buildExportPayload } from './engine.js';
 import { compareRuns } from './compare.js';
-import { checkpointIndex, describeEvent, ruleMeta } from './scenarios/duplicate.js';
 import { encodeLinkState, parseLinkState } from './link-state.js';
 import { renderSequenceDiagram } from './diagram.js';
-
-const scenario = getScenario('duplicate');
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -29,7 +26,7 @@ function verdictIcon(verdict) {
 
 function init() {
   const root = document.getElementById('sandbox-app');
-  if (!root || !scenario) return;
+  if (!root) return;
 
   function isReducedMotion() {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -37,11 +34,12 @@ function init() {
 
   // Application state
   const state = {
+    scenarioId: 'duplicate',
     view: 'quick', // 'quick' | 'compare' | 'developer'
-    configA: { ...scenario.defaultA },
-    appliedB: { ...scenario.defaultB },
-    draftB: { ...scenario.defaultB },
-    activeRun: 'A', // 'A' | 'B' (used on mobile toggle & focus)
+    configA: {},
+    appliedB: {},
+    draftB: {},
+    activeRun: 'A', // 'A' | 'B' (mobile toggle & explanation focus)
     atIndex: 2,
     revealed: false,
     prediction: null, // 'PASS' | 'FAIL' | 'NOT_OBSERVED' | 'SKIP' | null (private, never in URL)
@@ -56,14 +54,20 @@ function init() {
     lastAnnouncement: '',
   };
 
+  function activeScenario() {
+    return getScenario(state.scenarioId) || getScenario('duplicate');
+  }
+
   function applyParsedHash(rawHash) {
     const parsed = parseLinkState(rawHash);
+    const sc = getScenario(parsed.state.scenario) || getScenario('duplicate');
+    state.scenarioId = sc.id;
     state.view = parsed.state.view;
-    state.configA = { replay: parsed.state.ar, rule: parsed.state.a };
-    state.appliedB = { replay: parsed.state.br, rule: parsed.state.b };
-    state.draftB = { replay: parsed.state.br, rule: parsed.state.b };
+    state.configA = sc.normalizeConfig(parsed.state.configA || sc.defaultA);
+    state.appliedB = sc.normalizeConfig(parsed.state.configB || sc.defaultB);
+    state.draftB = { ...state.appliedB };
     state.activeRun = parsed.state.run;
-    state.atIndex = checkpointIndex(parsed.state.at);
+    state.atIndex = sc.checkpointIndex(parsed.state.at);
     state.revealed = parsed.state.revealed;
     state.prediction = null;
     state.shareOpen = false;
@@ -80,19 +84,47 @@ function init() {
     }
   }
 
-  applyParsedHash(window.location.hash);
+  function switchScenario(nextId) {
+    const sc = getScenario(nextId);
+    if (!sc) return;
+    stopPlayback();
+    state.scenarioId = sc.id;
+    state.warning = null;
+    state.warningDetail = null;
+    state.configA = { ...sc.defaultA };
+    state.appliedB = { ...sc.defaultB };
+    state.draftB = { ...sc.defaultB };
+    state.view = 'quick';
+    state.activeRun = 'A';
+    state.atIndex = 2;
+    state.revealed = false;
+    state.prediction = null;
+    state.shareOpen = false;
+    state.shareMessage = '';
+    state.mobileTab = 'explanation';
+    render();
+    announce(`Loaded experiment: ${sc.title}. ${sc.subhead}`);
+  }
 
   // DOM references
+  const headTitle = document.getElementById('sb-head-title');
+  const headSubhead = document.getElementById('sb-head-subhead');
+  const evidenceTag = document.getElementById('sb-evidence-tag');
+  const modeMeta = document.getElementById('sb-mode-meta');
+  const bottomResearchLink = document.getElementById('sb-bottom-research-link');
+
   const bannerEl = document.getElementById('sb-banner');
   const bannerMsgEl = document.getElementById('sb-banner-msg');
   const bannerResetBtn = document.getElementById('sb-banner-reset');
   const liveAnnouncer = document.getElementById('sb-announcer');
 
+  const scenarioTabs = Array.from(document.querySelectorAll('[data-sb-scenario]'));
+  const scenarioSelect = document.getElementById('sb-scenario-select');
+  const referenceNoteEl = document.getElementById('sb-reference-note');
+  const dynamicControlsWrap = document.getElementById('sb-dynamic-controls');
+
   const modeBtns = Array.from(document.querySelectorAll('[data-sb-view]'));
   const controlsRail = document.getElementById('sb-controls-rail');
-  const replaySwitch = document.getElementById('sb-replay-switch');
-  const replayRow = document.getElementById('sb-replay-row');
-  const ruleRadioBtns = Array.from(document.querySelectorAll('[data-sb-rule]'));
   const pendingCallout = document.getElementById('sb-pending-callout');
   const runBtn = document.getElementById('sb-run-btn');
   const resetBtn = document.getElementById('sb-reset-btn');
@@ -104,6 +136,7 @@ function init() {
   const compareGrid = document.getElementById('sb-compare-grid');
 
   const predictBox = document.getElementById('sb-predict-box');
+  const predictPromptEl = document.getElementById('sb-predict-prompt');
   const predictBtns = Array.from(document.querySelectorAll('[data-predict]'));
   const predictRunBtn = document.getElementById('sb-predict-run');
   const predictSkipBtn = document.getElementById('sb-predict-skip');
@@ -123,11 +156,11 @@ function init() {
   const devDetails = document.getElementById('sb-dev-details');
   const devBody = document.getElementById('sb-dev-body');
 
+  applyParsedHash(window.location.hash);
+
   function hasPendingB() {
-    return (
-      state.draftB.replay !== state.appliedB.replay ||
-      state.draftB.rule !== state.appliedB.rule
-    );
+    const sc = activeScenario();
+    return !sc.configsEqual(state.draftB, state.appliedB);
   }
 
   function announce(msg) {
@@ -148,17 +181,16 @@ function init() {
   }
 
   function currentLinkState() {
+    const sc = activeScenario();
     return {
       v: 1,
-      scenario: 'duplicate',
-      rules: 1,
-      a: state.configA.rule,
-      ar: state.configA.replay,
-      b: state.appliedB.rule,
-      br: state.appliedB.replay,
+      scenario: sc.id,
+      rules: sc.rulesVersion,
+      configA: state.configA,
+      configB: state.appliedB,
       view: state.view,
       run: state.activeRun,
-      at: scenario.checkpoints[state.atIndex].id,
+      at: sc.checkpoints[state.atIndex].id,
       revealed: state.revealed,
     };
   }
@@ -176,13 +208,142 @@ function init() {
   }
 
   function computeTraces() {
-    const traceA = executeRun('duplicate', state.configA, 'A', { complete: true });
-    const traceB = executeRun('duplicate', state.appliedB, 'B', { complete: true });
-    const comparison = compareRuns(traceA, traceB, scenario.checkpoints);
-    return { traceA, traceB, comparison };
+    const sc = activeScenario();
+    const traceA = executeRun(sc.id, state.configA, 'A', { complete: true });
+    const traceB = executeRun(sc.id, state.appliedB, 'B', { complete: true });
+    const comparison = compareRuns(traceA, traceB, sc.checkpoints, sc);
+    return { sc, traceA, traceB, comparison };
   }
 
-  function renderRunCard(runId, trace, comparison, opts) {
+  function renderDynamicControls(sc) {
+    if (!dynamicControlsWrap) return;
+    clear(dynamicControlsWrap);
+
+    sc.controls.forEach((ctrl, ctrlIdx) => {
+      const group = el('div', 'sb-field-group');
+
+      if (ctrl.type === 'toggle') {
+        const lblId = `sb-ctrl-lbl-${ctrlIdx}`;
+        const lbl = el('span', 'sb-panel-label', ctrl.groupLabel);
+        lbl.id = lblId;
+        group.appendChild(lbl);
+
+        const row = el('div', 'sb-switch-row');
+        const changed = Boolean(state.draftB[ctrl.key]) !== Boolean(state.appliedB[ctrl.key]);
+        if (changed) row.classList.add('sb-changed');
+
+        row.appendChild(el('span', 'sb-switch-text', ctrl.text));
+        const sw = el('button', 'sb-switch');
+        sw.type = 'button';
+        sw.id = `sb-toggle-${ctrl.key}`;
+        sw.setAttribute('data-sb-toggle', ctrl.key);
+        sw.setAttribute('role', 'switch');
+        sw.setAttribute('aria-checked', state.draftB[ctrl.key] ? 'true' : 'false');
+        sw.setAttribute('aria-labelledby', lblId);
+        const thumb = el('span', 'sb-switch-thumb');
+        thumb.setAttribute('aria-hidden', 'true');
+        sw.appendChild(thumb);
+        sw.addEventListener('click', () => {
+          state.draftB[ctrl.key] = !state.draftB[ctrl.key];
+          render();
+        });
+        row.appendChild(sw);
+        group.appendChild(row);
+      } else if (ctrl.type === 'radio') {
+        const lblId = `sb-ctrl-lbl-${ctrlIdx}`;
+        const lbl = el('span', 'sb-panel-label', ctrl.groupLabel);
+        lbl.id = lblId;
+        group.appendChild(lbl);
+
+        const list = el('div', 'sb-radio-list');
+        list.setAttribute('role', 'radiogroup');
+        list.setAttribute('aria-labelledby', lblId);
+
+        ctrl.options.forEach((opt) => {
+          const btn = el('button', 'sb-radio-card');
+          btn.type = 'button';
+          btn.setAttribute('role', 'radio');
+          btn.setAttribute(`data-sb-${ctrl.key}`, opt.id);
+          const selected = state.draftB[ctrl.key] === opt.id;
+          btn.setAttribute('aria-checked', selected ? 'true' : 'false');
+          if (selected && state.draftB[ctrl.key] !== state.appliedB[ctrl.key]) {
+            btn.classList.add('sb-changed');
+          }
+
+          const dot = el('span', 'sb-radio-dot');
+          dot.setAttribute('aria-hidden', 'true');
+          btn.appendChild(dot);
+
+          const textWrap = el('span');
+          textWrap.appendChild(el('span', 'sb-radio-title', opt.label));
+          textWrap.appendChild(el('span', 'sb-radio-desc', opt.description));
+          btn.appendChild(textWrap);
+
+          btn.addEventListener('click', () => {
+            state.draftB[ctrl.key] = opt.id;
+            render();
+          });
+          list.appendChild(btn);
+        });
+        group.appendChild(list);
+      } else if (ctrl.type === 'number-group') {
+        group.appendChild(el('span', 'sb-panel-label', ctrl.groupLabel));
+
+        if (Array.isArray(ctrl.presets) && ctrl.presets.length > 0) {
+          const presetsRow = el('div', 'sb-num-presets');
+          presetsRow.setAttribute('role', 'group');
+          presetsRow.setAttribute('aria-label', 'Credit presets');
+          ctrl.presets.forEach((preset) => {
+            const pBtn = el('button', 'sb-preset-btn', preset.label);
+            pBtn.type = 'button';
+            pBtn.setAttribute('data-sb-preset', preset.label);
+            const matches = Object.entries(preset.values).every(
+              ([k, v]) => Number(state.draftB[k]) === Number(v)
+            );
+            pBtn.setAttribute('aria-pressed', matches ? 'true' : 'false');
+            pBtn.addEventListener('click', () => {
+              Object.assign(state.draftB, preset.values);
+              render();
+            });
+            presetsRow.appendChild(pBtn);
+          });
+          group.appendChild(presetsRow);
+        }
+
+        const grid = el('div', 'sb-num-grid');
+        ctrl.fields.forEach((field) => {
+          const wrap = el('label', 'sb-num-field');
+          if (Number(state.draftB[field.key]) !== Number(state.appliedB[field.key])) {
+            wrap.classList.add('sb-changed');
+          }
+          wrap.appendChild(el('span', 'sb-num-label', field.label));
+          const input = el('input', 'sb-num-input');
+          input.type = 'number';
+          input.id = `sb-num-${field.key}`;
+          input.setAttribute('data-sb-num', field.key);
+          input.min = String(field.min);
+          input.max = String(field.max);
+          input.step = String(field.step || 10);
+          input.value = String(state.draftB[field.key]);
+          input.addEventListener('change', () => {
+            const parsedNum = Number(input.value);
+            if (Number.isFinite(parsedNum)) {
+              const clamped = Math.max(field.min, Math.min(field.max, Math.round(parsedNum)));
+              state.draftB[field.key] = clamped;
+            }
+            render();
+          });
+          wrap.appendChild(input);
+          grid.appendChild(wrap);
+        });
+        group.appendChild(grid);
+      }
+
+      dynamicControlsWrap.appendChild(group);
+    });
+  }
+
+  function renderRunCard(sc, runId, trace, comparison, opts) {
     const { isStale, pausedForPrediction, hiddenOnMobile } = opts;
     const card = el('article', 'sb-run-card');
     card.setAttribute('data-run-card', runId);
@@ -194,15 +355,11 @@ function init() {
     const letter = el('span', 'sb-run-letter', runId);
     letter.setAttribute('data-run', runId);
     ident.appendChild(letter);
-    ident.appendChild(el('span', 'sb-run-rule-name', ruleMeta(trace.config.rule).label));
+    ident.appendChild(el('span', 'sb-run-rule-name', sc.configSummary(trace.config)));
     head.appendChild(ident);
 
-    const replayTxt = isStale
-      ? 'Out of date'
-      : trace.config.replay
-        ? 'Replay on'
-        : 'Replay off';
-    head.appendChild(el('span', 'sb-run-replay-tag', replayTxt));
+    const tagTxt = isStale ? 'Out of date' : sc.configTag(trace.config);
+    head.appendChild(el('span', 'sb-run-replay-tag', tagTxt));
     card.appendChild(head);
 
     const diagramBox = el('div', 'sb-diagram-box');
@@ -216,7 +373,8 @@ function init() {
 
     renderSequenceDiagram(diagramBox, {
       trace,
-      checkpoints: scenario.checkpoints,
+      scenario: sc,
+      checkpoints: sc.checkpoints,
       maxCheckpointIndex: pausedForPrediction ? 2 : state.atIndex,
       activeCheckpointIndex: state.atIndex,
       diffCheckpointIndex: showDiff,
@@ -227,16 +385,16 @@ function init() {
 
     // Strictly do NOT render verdict or evaluation into DOM before reveal!
     if (!pausedForPrediction) {
-      const isAtEnd = state.atIndex >= scenario.checkpoints.length - 1;
+      const isAtEnd = state.atIndex >= sc.checkpoints.length - 1;
       const evalTrace = isAtEnd
         ? trace
-        : executeRun('duplicate', trace.config, runId, {
+        : executeRun(sc.id, trace.config, runId, {
             complete: false,
             maxEvents: trace.events.filter(
-              (ev) => checkpointIndex(ev.checkpoint) <= state.atIndex
+              (ev) => sc.checkpointIndex(ev.checkpoint) <= state.atIndex
             ).length,
           });
-      const exp = scenario.explainRun(evalTrace);
+      const exp = sc.explainRun(evalTrace);
 
       const strip = el('div', 'sb-verdict-strip');
       const badge = el(
@@ -265,13 +423,13 @@ function init() {
     return card;
   }
 
-  function renderTimeline(comparison) {
+  function renderTimeline(sc, comparison) {
     if (!timelineStopsWrap) return;
     clear(timelineStopsWrap);
 
-    const maxAllowed = state.revealed ? scenario.checkpoints.length - 1 : 2;
+    const maxAllowed = state.revealed ? sc.checkpoints.length - 1 : 2;
 
-    scenario.checkpoints.forEach((cp, idx) => {
+    sc.checkpoints.forEach((cp, idx) => {
       const btn = el('button', 'sb-stop-btn');
       btn.type = 'button';
       btn.setAttribute('data-checkpoint', cp.id);
@@ -313,12 +471,12 @@ function init() {
         state.revealed && state.view !== 'quick' && comparison.hasDifference;
       firstDiffBtn.disabled = !canJump;
       firstDiffBtn.textContent = canJump
-        ? `First difference (${scenario.checkpoints[comparison.firstDifferenceIndex].shortLabel})`
+        ? `First difference (${sc.checkpoints[comparison.firstDifferenceIndex].shortLabel})`
         : 'No observable difference';
     }
   }
 
-  function renderExplanation(traceA, traceB, comparison) {
+  function renderExplanation(sc, traceA, traceB, comparison) {
     if (!explainBox) return;
     clear(explainBox);
 
@@ -338,20 +496,17 @@ function init() {
         ? traceB
         : traceA
       : traceA;
-    const expA = scenario.explainRun(traceA);
-    const expB = scenario.explainRun(traceB);
+    const expA = sc.explainRun(traceA);
+    const expB = sc.explainRun(traceB);
 
-    // Optional prediction feedback (Quick mode only, after reveal)
+    // Optional prediction feedback (private, never affects scoring)
     if (state.prediction && state.prediction !== 'SKIP') {
       const actual = traceA.evaluation.verdict;
       const matched = state.prediction === actual;
       const fb = el('div', 'sb-predict-feedback');
-      const strong = el(
-        'strong',
-        '',
-        matched ? 'Your prediction matched. ' : 'Different from your prediction. '
+      fb.appendChild(
+        el('strong', '', matched ? 'Your prediction matched. ' : 'Different from your prediction. ')
       );
-      fb.appendChild(strong);
       fb.appendChild(
         document.createTextNode(
           `You predicted ${state.prediction.replace('_', ' ')}; Run A graded ${expA.verdictLabel}. Predictions are private and never affect scoring.`
@@ -361,7 +516,6 @@ function init() {
     }
 
     if (!isCompare) {
-      // Quick completed explanation for Run A
       explainBox.appendChild(
         el('span', 'sb-explain-kicker', `${expA.verdictLabel} · ${expA.countsLabel}`)
       );
@@ -369,18 +523,14 @@ function init() {
       explainBox.appendChild(el('p', 'sb-explain-text', expA.why));
 
       const actions = el('div', 'sb-result-actions');
-      const cmpBtn = el(
-        'button',
-        'btn btn-primary',
-        'Compare against Run B (Once per ID)'
-      );
+      const cmpBtn = el('button', 'btn btn-primary', sc.quickCompareLabel);
       cmpBtn.type = 'button';
       cmpBtn.addEventListener('click', () => {
         stopPlayback();
         state.view = 'compare';
         state.activeRun = 'B';
-        state.atIndex = 3;
-        state.animateStep = 3;
+        state.atIndex = sc.checkpoints.length - 1;
+        state.animateStep = sc.checkpoints.length - 1;
         state.mobileTab = 'explanation';
         render();
         announce(
@@ -389,25 +539,26 @@ function init() {
       });
       actions.appendChild(cmpBtn);
 
-      const silentBtn = el('button', 'btn btn-ghost', 'Try Stay silent next');
-      silentBtn.type = 'button';
-      silentBtn.addEventListener('click', () => {
-        stopPlayback();
-        state.view = 'compare';
-        state.draftB = { replay: true, rule: 'silent' };
-        state.appliedB = { replay: true, rule: 'silent' };
-        state.activeRun = 'B';
-        state.atIndex = 3;
-        state.animateStep = 3;
-        state.mobileTab = 'explanation';
-        render();
-        announce('Run B updated to Stay silent: Not observed, zero matching replies.');
-      });
-      actions.appendChild(silentBtn);
+      if (sc.quickSecondaryAction) {
+        const secBtn = el('button', 'btn btn-ghost', sc.quickSecondaryAction.label);
+        secBtn.type = 'button';
+        secBtn.addEventListener('click', () => {
+          stopPlayback();
+          state.view = 'compare';
+          state.draftB = sc.normalizeConfig(sc.quickSecondaryAction.configB);
+          state.appliedB = sc.normalizeConfig(sc.quickSecondaryAction.configB);
+          state.activeRun = 'B';
+          state.atIndex = sc.checkpoints.length - 1;
+          state.animateStep = sc.checkpoints.length - 1;
+          state.mobileTab = 'explanation';
+          render();
+          announce(sc.quickSecondaryAction.announce);
+        });
+        actions.appendChild(secBtn);
+      }
       explainBox.appendChild(actions);
     } else {
-      // Compare / Developer explanation
-      const focusExp = scenario.explainRun(focusTrace);
+      const focusExp = sc.explainRun(focusTrace);
       explainBox.appendChild(
         el(
           'span',
@@ -421,26 +572,16 @@ function init() {
         el(
           'p',
           'sb-explain-text',
-          `Run ${focusTrace.runId} (${ruleMeta(focusTrace.config.rule).label}): ${focusExp.why}`
+          `Run ${focusTrace.runId} (${sc.configSummary(focusTrace.config)}): ${focusExp.why}`
         )
       );
 
-      // Next useful change tip
       const tip = el('div', 'sb-explain-tip');
       tip.appendChild(el('span', 'sb-tip-icon', 'i'));
-      let tipText = focusExp.suggestion;
-      if (
-        state.appliedB.rule === 'once' &&
-        state.appliedB.replay &&
-        state.configA.rule === 'every'
-      ) {
-        tipText =
-          'What if the agent never replies? Choose "Stay silent" for Run B and rerun it to see why silence scores Not observed.';
-      }
-      tip.appendChild(el('span', '', tipText));
+      tip.appendChild(el('span', '', comparison.tip || focusExp.suggestion));
       explainBox.appendChild(tip);
 
-      // Actions: Share comparison, Try another rule, quiet GitHub Star link
+      // Post-result actions: Share comparison, Try another setting, quiet GitHub Star link
       const actions = el('div', 'sb-result-actions');
 
       const shareBtn = el('button', 'btn btn-ghost', 'Share comparison');
@@ -476,16 +617,14 @@ function init() {
       tryBtn.addEventListener('click', () => {
         state.mobileTab = 'controls';
         render();
-        const firstRuleBtn = document.querySelector('[data-sb-rule]');
-        if (firstRuleBtn) firstRuleBtn.focus();
+        const firstInput = dynamicControlsWrap
+          ? dynamicControlsWrap.querySelector('button, input, select')
+          : null;
+        if (firstInput) firstInput.focus();
       });
       actions.appendChild(tryBtn);
 
-      const starLink = el(
-        'a',
-        'project-link',
-        '☆ Star on GitHub'
-      );
+      const starLink = el('a', 'project-link', '☆ Star on GitHub');
       starLink.href = 'https://github.com/oldmanmike518-design/agent-sandbox';
       starLink.target = '_blank';
       starLink.rel = 'noopener noreferrer';
@@ -522,15 +661,10 @@ function init() {
       }
     }
 
-    const scope = el(
-      'p',
-      'sb-scope-foot',
-      `${scenario.scopeNotice} ${scenario.badgeNotice}`
-    );
-    explainBox.appendChild(scope);
+    explainBox.appendChild(el('p', 'sb-scope-foot', `${sc.scopeNotice} ${sc.badgeNotice}`));
   }
 
-  function renderDeveloperTranscript(traceA, traceB, comparison) {
+  function renderDeveloperTranscript(sc, traceA, traceB, comparison) {
     if (!devDetails || !devBody) return;
 
     const mobileHide =
@@ -550,7 +684,7 @@ function init() {
         el(
           'p',
           'sb-explain-text',
-          'Showing events observed before reveal. Complete or skip the prediction to inspect the post-replay event, evaluation reason, and JSON export.'
+          'Showing events observed before reveal. Complete or skip the prediction to inspect the final event, evaluation reason, and JSON export.'
         )
       );
     }
@@ -568,7 +702,7 @@ function init() {
     table.appendChild(thead);
 
     const tbody = el('tbody');
-    const maxRow = state.revealed ? scenario.checkpoints.length - 1 : 2;
+    const maxRow = state.revealed ? sc.checkpoints.length - 1 : 2;
 
     comparison.rows.forEach((row) => {
       if (row.index > maxRow) return;
@@ -589,7 +723,7 @@ function init() {
       tr.appendChild(th);
 
       const tdA = el('td');
-      tdA.appendChild(el('div', '', describeEvent(row.eventA)));
+      tdA.appendChild(el('div', '', sc.describeEvent(row.eventA)));
       if (row.eventA) {
         tdA.appendChild(
           el(
@@ -603,7 +737,7 @@ function init() {
 
       if (state.view !== 'quick') {
         const tdB = el('td');
-        tdB.appendChild(el('div', '', describeEvent(row.eventB)));
+        tdB.appendChild(el('div', '', sc.describeEvent(row.eventB)));
         if (row.eventB) {
           tdB.appendChild(
             el(
@@ -638,7 +772,7 @@ function init() {
       dlBtn.type = 'button';
       dlBtn.addEventListener('click', () => {
         const payload = buildExportPayload(
-          'duplicate',
+          sc.id,
           traceA,
           state.view === 'quick' ? null : traceB,
           state.view === 'quick' ? null : comparison
@@ -649,7 +783,7 @@ function init() {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `agent-sandbox-duplicate-${state.view === 'quick' ? 'run-a' : 'compare'}.json`;
+        a.download = `agent-sandbox-${sc.id}-${state.view === 'quick' ? 'run-a' : 'compare'}.json`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -657,18 +791,42 @@ function init() {
       });
       devActions.appendChild(dlBtn);
 
-      const howLink = el('a', 'project-link', 'How this check works');
-      howLink.href = scenario.researchUrl;
+      const howLink = el('a', 'project-link', sc.researchLabel || 'How this check works');
+      howLink.href = sc.researchUrl;
       devActions.appendChild(howLink);
       devBody.appendChild(devActions);
     }
   }
 
   function render() {
-    const { traceA, traceB, comparison } = computeTraces();
+    const { sc, traceA, traceB, comparison } = computeTraces();
     const pendingB = hasPendingB();
     const isQuick = state.view === 'quick';
     const pausedForPrediction = isQuick && !state.revealed;
+
+    // Header & contextual research links
+    if (headTitle) headTitle.textContent = sc.headline;
+    if (headSubhead) headSubhead.textContent = sc.subhead;
+    if (evidenceTag) evidenceTag.textContent = sc.evidenceTag;
+    if (modeMeta) {
+      modeMeta.textContent = `Source: Browser simulation · Scenario: ${sc.title} (rules v${sc.rulesVersion})`;
+    }
+    if (bottomResearchLink) {
+      bottomResearchLink.href = sc.researchUrl;
+      bottomResearchLink.textContent = `${sc.researchLabel || 'How this check works'} ↗`;
+    }
+    if (referenceNoteEl) {
+      referenceNoteEl.textContent = sc.referenceNote;
+    }
+
+    // Scenario switcher bar + controls select
+    scenarioTabs.forEach((btn) => {
+      const id = btn.getAttribute('data-sb-scenario');
+      btn.setAttribute('aria-pressed', id === sc.id ? 'true' : 'false');
+    });
+    if (scenarioSelect && scenarioSelect.value !== sc.id) {
+      scenarioSelect.value = sc.id;
+    }
 
     // Warning banner (unsupported version or malformed link)
     if (bannerEl && bannerMsgEl) {
@@ -693,18 +851,8 @@ function init() {
         isQuick || state.mobileTab === 'controls' ? 'true' : 'false'
       );
     }
-    if (replaySwitch) {
-      replaySwitch.setAttribute('aria-checked', state.draftB.replay ? 'true' : 'false');
-    }
-    if (replayRow) {
-      replayRow.classList.toggle('sb-changed', state.draftB.replay !== state.appliedB.replay);
-    }
-    ruleRadioBtns.forEach((btn) => {
-      const r = btn.getAttribute('data-sb-rule');
-      const selected = r === state.draftB.rule;
-      btn.setAttribute('aria-checked', selected ? 'true' : 'false');
-      btn.classList.toggle('sb-changed', selected && state.draftB.rule !== state.appliedB.rule);
-    });
+    renderDynamicControls(sc);
+
     if (pendingCallout) {
       pendingCallout.hidden = !pendingB;
     }
@@ -725,16 +873,7 @@ function init() {
         : 'Compare runs';
     }
     if (stageSubtitle) {
-      if (isQuick) {
-        stageSubtitle.textContent = `Rule: ${ruleMeta(state.configA.rule).shortLabel}`;
-      } else if (state.configA.replay === state.appliedB.replay) {
-        stageSubtitle.textContent =
-          state.configA.rule === state.appliedB.rule
-            ? 'Same input / Same reply rule'
-            : 'Same input / Different reply rules';
-      } else {
-        stageSubtitle.textContent = 'Different replay setting';
-      }
+      stageSubtitle.textContent = sc.stageSubtitle(state.configA, state.appliedB, isQuick);
     }
 
     // Mobile A/B segmented toggle
@@ -752,7 +891,7 @@ function init() {
       compareGrid.classList.toggle('sb-single-run', isQuick);
 
       compareGrid.appendChild(
-        renderRunCard('A', traceA, comparison, {
+        renderRunCard(sc, 'A', traceA, comparison, {
           isStale: false,
           pausedForPrediction,
           hiddenOnMobile: !isQuick && state.activeRun !== 'A',
@@ -761,7 +900,7 @@ function init() {
 
       if (!isQuick) {
         compareGrid.appendChild(
-          renderRunCard('B', traceB, comparison, {
+          renderRunCard(sc, 'B', traceB, comparison, {
             isStale: pendingB,
             pausedForPrediction: false,
             hiddenOnMobile: state.activeRun !== 'B',
@@ -773,6 +912,7 @@ function init() {
     // Quick prediction box
     if (predictBox) {
       predictBox.hidden = !pausedForPrediction;
+      if (predictPromptEl) predictPromptEl.textContent = sc.predictionPrompt;
       predictBtns.forEach((btn) => {
         const val = btn.getAttribute('data-predict');
         btn.setAttribute('aria-pressed', val === state.prediction ? 'true' : 'false');
@@ -783,7 +923,7 @@ function init() {
     if (timelineBox) {
       timelineBox.hidden = pausedForPrediction;
       if (!pausedForPrediction) {
-        renderTimeline(comparison);
+        renderTimeline(sc, comparison);
       }
     }
 
@@ -796,21 +936,39 @@ function init() {
       btn.setAttribute('aria-selected', t === state.mobileTab ? 'true' : 'false');
     });
 
-    renderExplanation(traceA, traceB, comparison);
-    renderDeveloperTranscript(traceA, traceB, comparison);
+    renderExplanation(sc, traceA, traceB, comparison);
+    renderDeveloperTranscript(sc, traceA, traceB, comparison);
     syncHash();
     state.animateStep = -1;
   }
 
   // Event bindings
+  scenarioTabs.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.getAttribute('data-sb-scenario');
+      if (targetId && targetId !== state.scenarioId) {
+        switchScenario(targetId);
+      }
+    });
+  });
+
+  if (scenarioSelect) {
+    scenarioSelect.addEventListener('change', () => {
+      if (scenarioSelect.value !== state.scenarioId) {
+        switchScenario(scenarioSelect.value);
+      }
+    });
+  }
+
   modeBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       stopPlayback();
+      const sc = activeScenario();
       const targetView = btn.getAttribute('data-sb-view');
       state.view = targetView;
       if (targetView !== 'quick' && !state.revealed) {
         state.revealed = true;
-        state.atIndex = 3;
+        state.atIndex = sc.checkpoints.length - 1;
       }
       if (targetView === 'developer') {
         state.mobileTab = 'transcript';
@@ -819,33 +977,21 @@ function init() {
     });
   });
 
-  if (replaySwitch) {
-    replaySwitch.addEventListener('click', () => {
-      state.draftB.replay = !state.draftB.replay;
-      render();
-    });
-  }
-
-  ruleRadioBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.draftB.rule = btn.getAttribute('data-sb-rule');
-      render();
-    });
-  });
-
   if (runBtn) {
     runBtn.addEventListener('click', () => {
       stopPlayback();
+      const sc = activeScenario();
       state.warning = null;
-      state.appliedB = { ...state.draftB };
+      state.appliedB = sc.normalizeConfig(state.draftB);
+      state.draftB = { ...state.appliedB };
       state.view = state.view === 'developer' ? 'developer' : 'compare';
       state.revealed = true;
       state.activeRun = 'B';
-      state.atIndex = 3;
-      state.animateStep = 3;
+      state.atIndex = sc.checkpoints.length - 1;
+      state.animateStep = sc.checkpoints.length - 1;
       state.mobileTab = 'explanation';
       const { traceB } = computeTraces();
-      const expB = scenario.explainRun(traceB);
+      const expB = sc.explainRun(traceB);
       render();
       announce(`Run B complete: ${expB.verdictLabel}. ${expB.countsLabel}. ${expB.summary}`);
     });
@@ -853,38 +999,17 @@ function init() {
 
   if (resetBtn) {
     resetBtn.addEventListener('click', () => {
-      stopPlayback();
-      state.warning = null;
-      state.configA = { ...scenario.defaultA };
-      state.appliedB = { ...scenario.defaultB };
-      state.draftB = { ...scenario.defaultB };
-      state.view = 'quick';
-      state.activeRun = 'A';
-      state.atIndex = 2;
-      state.revealed = false;
-      state.prediction = null;
-      state.shareOpen = false;
-      state.mobileTab = 'explanation';
-      render();
-      announce('Reset to Quick defaults.');
+      const sc = activeScenario();
+      switchScenario(sc.id);
+      announce(`Reset ${sc.title} to Quick defaults.`);
     });
   }
 
   if (bannerResetBtn) {
     bannerResetBtn.addEventListener('click', () => {
-      stopPlayback();
-      state.warning = null;
-      state.warningDetail = null;
-      state.configA = { ...scenario.defaultA };
-      state.appliedB = { ...scenario.defaultB };
-      state.draftB = { ...scenario.defaultB };
-      state.view = 'quick';
-      state.activeRun = 'A';
-      state.atIndex = 2;
-      state.revealed = false;
-      state.prediction = null;
-      render();
-      announce('Restarted with current rules version 1.');
+      const sc = activeScenario();
+      switchScenario(sc.id);
+      announce(`Restarted ${sc.title} with current rules version ${sc.rulesVersion}.`);
     });
   }
 
@@ -897,12 +1022,13 @@ function init() {
 
   function revealQuick(skipped) {
     stopPlayback();
+    const sc = activeScenario();
     if (skipped) state.prediction = 'SKIP';
     state.revealed = true;
-    state.atIndex = 3;
-    state.animateStep = 3;
+    state.atIndex = sc.checkpoints.length - 1;
+    state.animateStep = sc.checkpoints.length - 1;
     const { traceA } = computeTraces();
-    const expA = scenario.explainRun(traceA);
+    const expA = sc.explainRun(traceA);
     render();
     announce(`Run A complete: ${expA.verdictLabel}. ${expA.countsLabel}. ${expA.summary}`);
   }
@@ -953,7 +1079,8 @@ function init() {
   if (nextBtn) {
     nextBtn.addEventListener('click', () => {
       stopPlayback();
-      const maxIdx = state.revealed ? scenario.checkpoints.length - 1 : 2;
+      const sc = activeScenario();
+      const maxIdx = state.revealed ? sc.checkpoints.length - 1 : 2;
       if (state.atIndex < maxIdx) {
         state.atIndex += 1;
         state.animateStep = state.atIndex;
@@ -973,12 +1100,13 @@ function init() {
 
   if (playBtn) {
     playBtn.addEventListener('click', () => {
+      const sc = activeScenario();
       if (state.playing) {
         stopPlayback();
         render();
         return;
       }
-      const maxIdx = state.revealed ? scenario.checkpoints.length - 1 : 2;
+      const maxIdx = state.revealed ? sc.checkpoints.length - 1 : 2;
       if (isReducedMotion()) {
         state.atIndex = maxIdx;
         render();
@@ -1006,12 +1134,12 @@ function init() {
   if (firstDiffBtn) {
     firstDiffBtn.addEventListener('click', () => {
       stopPlayback();
-      const { comparison } = computeTraces();
+      const { sc, comparison } = computeTraces();
       if (comparison.hasDifference) {
         state.atIndex = comparison.firstDifferenceIndex;
         state.animateStep = state.atIndex;
         render();
-        announce(`Jumped to first difference: ${scenario.checkpoints[state.atIndex].label}.`);
+        announce(`Jumped to first difference: ${sc.checkpoints[state.atIndex].label}.`);
       }
     });
   }
@@ -1025,9 +1153,9 @@ function init() {
   // Expose read-only state hook for automated acceptance verification
   window.__SANDBOX_DEBUG__ = {
     getExport: () => {
-      const { traceA, traceB, comparison } = computeTraces();
+      const { sc, traceA, traceB, comparison } = computeTraces();
       return buildExportPayload(
-        'duplicate',
+        sc.id,
         traceA,
         state.view === 'quick' ? null : traceB,
         state.view === 'quick' ? null : comparison

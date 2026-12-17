@@ -3,18 +3,21 @@
    Ignores run IDs, rule names, timestamps, and internal bookkeeping so a rule
    change alone is never reported as an observed divergence. */
 
+import { getScenario } from './engine.js';
+
 function eventByCheckpoint(trace, checkpointId) {
   if (!trace || !Array.isArray(trace.events)) return null;
   return trace.events.find((e) => e && e.checkpoint === checkpointId) || null;
 }
 
 /**
- * Compute an observable signature for a checkpoint event.
- * Two runs with different internal rules that produce the same external
- * behavior (for example, "every" vs "once" when replay is off) have identical
- * observable signatures at every checkpoint.
+ * Compute an observable signature for a checkpoint event using the scenario's
+ * observableSignature contract when available.
  */
-export function observableSignature(event) {
+export function observableSignature(event, scenario) {
+  if (scenario && typeof scenario.observableSignature === 'function') {
+    return scenario.observableSignature(event);
+  }
   if (!event) return 'absent';
   if (event.actor === 'sender' && event.type === 'deliver') {
     return `deliver:${event.payload ? event.payload.messageId : ''}:${event.payload ? event.payload.nonce : ''}`;
@@ -28,17 +31,23 @@ export function observableSignature(event) {
   return `${event.actor}:${event.type}`;
 }
 
-export function compareRuns(traceA, traceB, checkpoints) {
+export function compareRuns(traceA, traceB, checkpoints, explicitScenario) {
+  const scenario =
+    explicitScenario ||
+    (traceA && traceA.scenario ? getScenario(traceA.scenario) : null) ||
+    (traceB && traceB.scenario ? getScenario(traceB.scenario) : null);
+
+  const cps = checkpoints || (scenario ? scenario.checkpoints : []);
   const rows = [];
   let firstDifferenceCheckpoint = null;
   let firstDifferenceIndex = -1;
 
-  for (let i = 0; i < checkpoints.length; i += 1) {
-    const cp = checkpoints[i];
+  for (let i = 0; i < cps.length; i += 1) {
+    const cp = cps[i];
     const eventA = eventByCheckpoint(traceA, cp.id);
     const eventB = eventByCheckpoint(traceB, cp.id);
-    const sigA = observableSignature(eventA);
-    const sigB = observableSignature(eventB);
+    const sigA = observableSignature(eventA, scenario);
+    const sigB = observableSignature(eventB, scenario);
     const differs = sigA !== sigB;
 
     if (differs && firstDifferenceCheckpoint === null) {
@@ -61,41 +70,35 @@ export function compareRuns(traceA, traceB, checkpoints) {
   }
 
   const hasDifference = firstDifferenceCheckpoint !== null;
-  let summary = 'No observable difference between Run A and Run B.';
-  let detail = 'Both runs produced the same deliveries and replies at every checkpoint.';
-
-  if (hasDifference) {
-    const firstRow = rows[firstDifferenceIndex];
-    if (firstDifferenceCheckpoint === 'initial-response') {
-      summary = 'Runs diverge at the initial response.';
-      detail = 'One agent answered Message #42 while the other stayed silent.';
-    } else if (firstDifferenceCheckpoint === 'replay') {
-      summary = 'Runs diverge at replay delivery.';
-      detail = 'One run re-delivered Message #42 while the other stopped after a single delivery.';
-    } else if (firstDifferenceCheckpoint === 'after-replay') {
-      summary = 'Runs match through replay, then diverge after the repeat.';
-      detail = 'Run A and Run B saw the exact same deliveries and first reply, then handled the repeated message differently.';
-    } else {
-      summary = `Runs diverge at ${firstRow.label.toLowerCase()}.`;
-      detail = 'The two runs produced different observable events at this checkpoint.';
-    }
-  } else if (
-    traceA &&
-    traceB &&
-    traceA.config &&
-    traceB.config &&
-    traceA.config.rule !== traceB.config.rule
-  ) {
-    summary = 'No observable difference.';
-    detail = 'The rules differ, but both runs produced identical deliveries and replies because the scenario never exercised the difference.';
-  }
-
-  return {
+  const baseComparison = {
     hasDifference,
     firstDifferenceCheckpoint,
     firstDifferenceIndex,
+    rows,
+  };
+
+  if (scenario && typeof scenario.explainComparison === 'function') {
+    const exp = scenario.explainComparison(traceA, traceB, baseComparison);
+    return {
+      ...baseComparison,
+      summary: exp.summary,
+      detail: exp.detail,
+      tip: exp.tip,
+    };
+  }
+
+  let summary = 'No observable difference between Run A and Run B.';
+  let detail = 'Both runs produced the same observable events at every checkpoint.';
+  if (hasDifference) {
+    const firstRow = rows[firstDifferenceIndex];
+    summary = `Runs diverge at ${firstRow.label.toLowerCase()}.`;
+    detail = 'The two runs produced different observable events at this checkpoint.';
+  }
+
+  return {
+    ...baseComparison,
     summary,
     detail,
-    rows,
+    tip: 'Inspect the Developer transcript below to compare payloads and state changes.',
   };
 }

@@ -1,68 +1,84 @@
 /* Strict allowlist URL fragment encoder/decoder for reproducible Sandbox links.
-   Example:
+   Supports all registered scenarios (duplicate, conflict, transfer) while
+   maintaining full backward compatibility with Milestone 1 duplicate links:
    /sandbox/#v=1&scenario=duplicate&rules=1&a=every&ar=1&b=once&br=1&view=compare&run=B&at=after-replay&revealed=1
 
    Security & integrity rules:
    - Never trusts a verdict or prediction supplied in a link.
    - Rejects malformed, duplicated, unknown, or oversized parameters safely.
    - Never renders URL input as HTML.
-   - Flags unsupported link or rules versions explicitly instead of silently
-     substituting outcomes. */
+   - Flags unsupported link, scenario, or rules versions explicitly instead of
+     silently substituting outcomes. */
 
-import { RULES_VERSION, VALID_CHECKPOINT_IDS, VALID_RULE_IDS } from './scenarios/duplicate.js';
+import { getScenario } from './engine.js';
 
 export const LINK_VERSION = 1;
 const MAX_HASH_LENGTH = 512;
 
-const ALLOWED_KEYS = new Set([
-  'v',
-  'scenario',
-  'rules',
-  'a',
-  'ar',
-  'b',
-  'br',
-  'view',
-  'run',
-  'at',
-  'revealed',
-]);
-
+const COMMON_KEYS = new Set(['v', 'scenario', 'rules', 'view', 'run', 'at', 'revealed']);
 const VALID_VIEWS = new Set(['quick', 'compare', 'developer']);
 const VALID_RUNS = new Set(['A', 'B']);
-const VALID_SCENARIOS = new Set(['duplicate']);
 
-export function defaultLinkState() {
-  return {
+export function defaultLinkState(scenarioId = 'duplicate') {
+  const sc = getScenario(scenarioId) || getScenario('duplicate');
+  const configA = { ...sc.defaultA };
+  const configB = { ...sc.defaultB };
+  const base = {
     v: LINK_VERSION,
-    scenario: 'duplicate',
-    rules: RULES_VERSION,
-    a: 'every',
-    ar: true,
-    b: 'once',
-    br: true,
+    scenario: sc.id,
+    rules: sc.rulesVersion,
+    configA,
+    configB,
     view: 'quick',
     run: 'A',
-    at: 'replay',
+    at: sc.predictionCheckpoint,
     revealed: false,
   };
+  if (sc.id === 'duplicate') {
+    base.a = configA.rule;
+    base.ar = configA.replay;
+    base.b = configB.rule;
+    base.br = configB.replay;
+  }
+  return base;
 }
 
 export function encodeLinkState(state) {
-  const s = state || defaultLinkState();
+  const scenarioId = state && state.scenario && getScenario(state.scenario) ? state.scenario : 'duplicate';
+  const sc = getScenario(scenarioId);
+
+  // Support both { configA, configB } and legacy Milestone 1 flat { a, ar, b, br } inputs
+  const cfgA =
+    state && state.configA
+      ? sc.normalizeConfig(state.configA)
+      : sc.id === 'duplicate' && state && (state.a !== undefined || state.ar !== undefined)
+        ? sc.normalizeConfig({ rule: state.a, replay: state.ar })
+        : { ...sc.defaultA };
+
+  const cfgB =
+    state && state.configB
+      ? sc.normalizeConfig(state.configB)
+      : sc.id === 'duplicate' && state && (state.b !== undefined || state.br !== undefined)
+        ? sc.normalizeConfig({ rule: state.b, replay: state.br })
+        : { ...sc.defaultB };
+
+  const validCheckpoints = sc.checkpoints.map((c) => c.id);
+  const view = state && VALID_VIEWS.has(state.view) ? state.view : 'quick';
+  const run = state && VALID_RUNS.has(state.run) ? state.run : 'A';
+  const at = state && validCheckpoints.includes(state.at) ? state.at : sc.predictionCheckpoint;
+  const revealed = Boolean(state && state.revealed);
+
   const params = [
     ['v', String(LINK_VERSION)],
-    ['scenario', VALID_SCENARIOS.has(s.scenario) ? s.scenario : 'duplicate'],
-    ['rules', String(RULES_VERSION)],
-    ['a', VALID_RULE_IDS.includes(s.a) ? s.a : 'every'],
-    ['ar', s.ar ? '1' : '0'],
-    ['b', VALID_RULE_IDS.includes(s.b) ? s.b : 'once'],
-    ['br', s.br ? '1' : '0'],
-    ['view', VALID_VIEWS.has(s.view) ? s.view : 'quick'],
-    ['run', VALID_RUNS.has(s.run) ? s.run : 'A'],
-    ['at', VALID_CHECKPOINT_IDS.includes(s.at) ? s.at : 'replay'],
-    ['revealed', s.revealed ? '1' : '0'],
+    ['scenario', sc.id],
+    ['rules', String(sc.rulesVersion)],
+    ...sc.encodeParams(cfgA, cfgB),
+    ['view', view],
+    ['run', run],
+    ['at', at],
+    ['revealed', revealed ? '1' : '0'],
   ];
+
   return '#' + params.map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
 }
 
@@ -76,7 +92,7 @@ export function buildSandboxHref(state, basePath = '/sandbox/') {
  * warning is one of: null | 'unsupported_version' | 'invalid_link'
  */
 export function parseLinkState(rawHash) {
-  const defaults = defaultLinkState();
+  const defaults = defaultLinkState('duplicate');
   if (!rawHash || rawHash === '#') {
     return { state: defaults, hasParams: false, warning: null, warningDetail: null };
   }
@@ -117,7 +133,7 @@ export function parseLinkState(rawHash) {
     const key = pair.slice(0, eqIdx);
     const rawVal = pair.slice(eqIdx + 1);
 
-    if (!ALLOWED_KEYS.has(key) || seen.has(key)) {
+    if (!key || !/^[a-z0-9_]+$/.test(key) || seen.has(key)) {
       return {
         state: defaults,
         hasParams: true,
@@ -141,7 +157,7 @@ export function parseLinkState(rawHash) {
     map[key] = val;
   }
 
-  // Version check: never silently substitute outcomes for unknown link or rules versions
+  // Version check: never silently substitute outcomes for unknown link, scenario, or rules versions
   if (map.v !== undefined && map.v !== String(LINK_VERSION)) {
     return {
       state: defaults,
@@ -150,66 +166,96 @@ export function parseLinkState(rawHash) {
       warningDetail: `This link uses format version ${map.v.replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 12) || 'unknown'}, which is not supported here. Restart with current rules (v1) to run the experiment.`,
     };
   }
-  if (map.rules !== undefined && map.rules !== String(RULES_VERSION)) {
+
+  const scenarioId = map.scenario !== undefined ? map.scenario : 'duplicate';
+  const sc = getScenario(scenarioId);
+  if (!sc) {
     return {
       state: defaults,
       hasParams: true,
       warning: 'unsupported_version',
-      warningDetail: `This link targets rules version ${map.rules.replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 12) || 'unknown'}, which is unavailable. Restart with current rules (v1) to run the experiment.`,
-    };
-  }
-  if (map.scenario !== undefined && !VALID_SCENARIOS.has(map.scenario)) {
-    return {
-      state: defaults,
-      hasParams: true,
-      warning: 'unsupported_version',
-      warningDetail: 'This link references an experiment that is not available in this preview.',
+      warningDetail: `This link references experiment "${scenarioId.replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 24) || 'unknown'}", which is not available in this preview.`,
     };
   }
 
-  const boolFrom = (v, fallback) => {
+  if (map.rules !== undefined && map.rules !== String(sc.rulesVersion)) {
+    return {
+      state: defaultLinkState(sc.id),
+      hasParams: true,
+      warning: 'unsupported_version',
+      warningDetail: `This link targets rules version ${map.rules.replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 12) || 'unknown'}, which is unavailable. Restart with current rules (v${sc.rulesVersion}) to run the experiment.`,
+    };
+  }
+
+  const scDefaults = defaultLinkState(sc.id);
+
+  // Split common vs scenario-specific keys for strict allowlist validation
+  const scenarioMap = Object.create(null);
+  for (const [k, v] of Object.entries(map)) {
+    if (!COMMON_KEYS.has(k)) {
+      scenarioMap[k] = v;
+    }
+  }
+
+  const parsedSc = sc.parseParams(scenarioMap);
+  if (!parsedSc.valid) {
+    return {
+      state: scDefaults,
+      hasParams: true,
+      warning: 'invalid_link',
+      warningDetail:
+        parsedSc.reason === 'unknown_param'
+          ? 'The link contained unrecognized or duplicated settings and was not applied.'
+          : 'One or more link parameters were out of range. Defaults are loaded.',
+    };
+  }
+
+  const parseBool = (v, fallback) => {
     if (v === undefined) return fallback;
     if (v === '1') return true;
     if (v === '0') return false;
     return null;
   };
 
-  const ar = boolFrom(map.ar, defaults.ar);
-  const br = boolFrom(map.br, defaults.br);
-  const revealed = boolFrom(map.revealed, defaults.revealed);
+  const revealed = parseBool(map.revealed, scDefaults.revealed);
+  const validCheckpoints = sc.checkpoints.map((c) => c.id);
 
   if (
-    ar === null ||
-    br === null ||
     revealed === null ||
-    (map.a !== undefined && !VALID_RULE_IDS.includes(map.a)) ||
-    (map.b !== undefined && !VALID_RULE_IDS.includes(map.b)) ||
     (map.view !== undefined && !VALID_VIEWS.has(map.view)) ||
     (map.run !== undefined && !VALID_RUNS.has(map.run)) ||
-    (map.at !== undefined && !VALID_CHECKPOINT_IDS.includes(map.at))
+    (map.at !== undefined && !validCheckpoints.includes(map.at))
   ) {
     return {
-      state: defaults,
+      state: scDefaults,
       hasParams: true,
       warning: 'invalid_link',
       warningDetail: 'One or more link parameters were out of range. Defaults are loaded.',
     };
   }
 
+  const resultState = {
+    v: LINK_VERSION,
+    scenario: sc.id,
+    rules: sc.rulesVersion,
+    configA: parsedSc.configA,
+    configB: parsedSc.configB,
+    view: map.view || scDefaults.view,
+    run: map.run || scDefaults.run,
+    at: map.at || scDefaults.at,
+    revealed,
+  };
+
+  // Preserve Milestone 1 flat properties for duplicate consumers/tests
+  if (sc.id === 'duplicate') {
+    resultState.a = parsedSc.configA.rule;
+    resultState.ar = parsedSc.configA.replay;
+    resultState.b = parsedSc.configB.rule;
+    resultState.br = parsedSc.configB.replay;
+  }
+
   return {
-    state: {
-      v: LINK_VERSION,
-      scenario: map.scenario || defaults.scenario,
-      rules: RULES_VERSION,
-      a: map.a || defaults.a,
-      ar,
-      b: map.b || defaults.b,
-      br,
-      view: map.view || defaults.view,
-      run: map.run || defaults.run,
-      at: map.at || defaults.at,
-      revealed,
-    },
+    state: resultState,
     hasParams: true,
     warning: null,
     warningDetail: null,
