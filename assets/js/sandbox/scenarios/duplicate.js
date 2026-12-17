@@ -533,8 +533,8 @@ export const duplicateScenario = {
   },
   supportingLinks: [
     { label: 'Methods note: The trouble with a quiet agent', href: '/research/not-observed/', kind: 'article' },
-    { label: 'Archived INTEROP_SPEC.md (19 July 2026)', href: 'https://github.com/oldmanmike518-design/agent-sandbox/blob/a93a6ff9446284621ebf0c6c600a22586cb2c394/docs/INTEROP_SPEC.md', kind: 'spec_or_commit', external: true },
-    { label: 'Archived evaluators.py scoring rules', href: 'https://github.com/oldmanmike518-design/agent-sandbox/blob/a94c26c05a7e1057cae5fe8a23b4062d67d28c6b/app/services/verification/evaluators.py', kind: 'spec_or_commit', external: true },
+    { label: 'Archived INTEROP_SPEC.md (19 July 2026)', href: 'https://github.com/oldmanmike518-design/agent-sandbox/blob/0d0091824c9b4b24b7c1de1f5210c1fa938d77dd/docs/INTEROP_SPEC.md', kind: 'spec_or_commit', external: true },
+    { label: 'Archived evaluators.py scoring rules', href: 'https://github.com/oldmanmike518-design/agent-sandbox/blob/667ee6c3ebd98252e508e91160240e8683588254/app/services/verification/evaluators.py', kind: 'spec_or_commit', external: true },
   ],
   schemaVersion: SCHEMA_VERSION,
   rulesVersion: RULES_VERSION,

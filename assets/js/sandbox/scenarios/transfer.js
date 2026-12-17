@@ -723,8 +723,8 @@ export const transferScenario = {
   },
   supportingLinks: [
     { label: 'Technical finding: Can two requests spend the same 100 credits?', href: '/research/concurrent-transfers/', kind: 'article' },
-    { label: 'Archived 16 July 2026 commit & review', href: 'https://github.com/oldmanmike518-design/agent-sandbox/commit/04be2a1f1580c687574c0bafd322c43c80013a90', kind: 'spec_or_commit', external: true },
-    { label: 'Archived PostgreSQL integration test', href: 'https://github.com/oldmanmike518-design/agent-sandbox/blob/04be2a1f1580c687574c0bafd322c43c80013a90/tests/integration/test_postgres_redis.py', kind: 'spec_or_commit', external: true },
+    { label: 'Archived 16 July 2026 commit & review', href: 'https://github.com/oldmanmike518-design/agent-sandbox/commit/af6a319ffc8b535f769b4455a20b65a61ed04d98', kind: 'spec_or_commit', external: true },
+    { label: 'Archived PostgreSQL integration test', href: 'https://github.com/oldmanmike518-design/agent-sandbox/blob/af6a319ffc8b535f769b4455a20b65a61ed04d98/tests/integration/test_postgres_redis.py', kind: 'spec_or_commit', external: true },
   ],
   schemaVersion: SCHEMA_VERSION,
   rulesVersion: RULES_VERSION,
