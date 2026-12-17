@@ -1,0 +1,138 @@
+/* Lightweight Homepage preview card for the interactive Agent Sandbox.
+   Full sandbox.css and simulation modules load only on demand when clicked. */
+
+.sb-home-preview {
+  margin-top: 24px;
+  padding: clamp(22px, 3.2vw, 34px);
+  background: var(--black-2);
+  border: 1px solid var(--border-subtle);
+  border-top: 2px solid var(--red);
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 24px 32px;
+  align-items: center;
+}
+.sb-home-preview.sb-home-expanded {
+  grid-template-columns: minmax(0, 1fr);
+}
+.sb-home-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+}
+.sb-home-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  background: rgba(127, 206, 155, 0.08);
+  border: 1px solid #2f5b3f;
+  color: var(--green);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.sb-home-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+}
+.sb-home-meta {
+  color: var(--gray);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.sb-home-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2rem, 4vw, 2.85rem);
+  letter-spacing: 0.04em;
+  line-height: 1.02;
+  margin-bottom: 8px;
+}
+.sb-home-sub {
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 400;
+  margin-bottom: 10px;
+}
+.sb-home-copy {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  line-height: 1.68;
+  max-width: 54ch;
+  margin-bottom: 18px;
+}
+.sb-home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
+}
+.sb-home-diagram {
+  padding: 14px 12px;
+  background-color: #0a0a0a;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.065) 1px, transparent 1px);
+  background-size: 16px 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+}
+.sb-home-diagram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.sb-home-mini-node {
+  fill: #181818;
+  stroke: #333;
+  stroke-width: 1;
+}
+.sb-home-mini-text {
+  fill: #e8e8e8;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 500;
+}
+.sb-home-mini-line {
+  stroke: #2c2c2c;
+  stroke-width: 1.2;
+  stroke-dasharray: 4 4;
+}
+.sb-home-mini-arrow {
+  stroke: #d4d4d4;
+  stroke-width: 1.5;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sb-home-mini-label-bg { fill: #0a0a0a; }
+.sb-home-mini-label {
+  fill: #d8d8d8;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 10.5px;
+}
+.sb-home-mini-prompt {
+  fill: #d49b4b;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+}
+.sb-home-mount {
+  margin-top: 4px;
+}
+.sb-home-quick-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .sb-home-preview { grid-template-columns: 1fr; }
+  .sb-home-quick-grid { grid-template-columns: 1fr; }
+}

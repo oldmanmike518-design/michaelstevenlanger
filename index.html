@@ -28,6 +28,7 @@
   <link rel="stylesheet" href="/assets/css/site.css" />
   <link rel="stylesheet" href="/assets/css/home.css?v=20261129-portrait" />
   <link rel="stylesheet" href="/assets/css/research.css" />
+  <link rel="stylesheet" href="/assets/css/sandbox-preview.css" />
   <script src="/assets/js/site.js"></script>
   <script type="application/ld+json">
 {
@@ -126,6 +127,50 @@
             </p>
           </article>
         </div>
+
+        <article class="sb-home-preview fade-in" id="home-sandbox-preview" aria-labelledby="home-sandbox-title">
+          <div>
+            <div class="sb-home-badges">
+              <span class="sb-home-pill"><span class="sb-home-dot" aria-hidden="true"></span>Browser simulation</span>
+              <span class="sb-home-meta">Agent Sandbox · The Duplicate · No API key</span>
+            </div>
+            <h3 class="sb-home-title" id="home-sandbox-title">One message. Two deliveries.</h3>
+            <p class="sb-home-sub">Can the agent recognize the replay?</p>
+            <p class="sb-home-copy">Watch Message #42 arrive twice, predict whether the agent passes, then compare reply rules side by side in your browser. Nothing here calls an LLM or writes to a database.</p>
+            <div class="sb-home-actions">
+              <button type="button" id="home-sandbox-launch" class="btn btn-primary js-only">Try the experiment</button>
+              <a id="home-sandbox-full-link" class="project-link" href="/sandbox/#v=1&amp;scenario=duplicate&amp;rules=1&amp;a=every&amp;ar=1&amp;b=once&amp;br=1&amp;view=quick&amp;run=A&amp;at=replay&amp;revealed=0">Open in full sandbox</a>
+              <a class="project-link" href="https://sandbox.mikeslanger.com/" target="_blank" rel="noopener noreferrer">Test your own agent<span class="sr-only"> (opens in a new tab)</span></a>
+            </div>
+          </div>
+
+          <div id="home-sandbox-static-diagram" class="sb-home-diagram">
+            <svg viewBox="0 0 360 194" role="img" aria-label="Compact sequence diagram: Sender sends Message #42, Agent sends Reply #42, Sender sends Replay #42, paused at What happens next?">
+              <line x1="66" y1="36" x2="66" y2="184" class="sb-home-mini-line" />
+              <line x1="294" y1="36" x2="294" y2="184" class="sb-home-mini-line" />
+              <rect x="28" y="10" width="76" height="24" rx="5" class="sb-home-mini-node" />
+              <text x="66" y="26" text-anchor="middle" class="sb-home-mini-text">Sender</text>
+              <rect x="256" y="10" width="76" height="24" rx="5" class="sb-home-mini-node" />
+              <text x="294" y="26" text-anchor="middle" class="sb-home-mini-text">Agent</text>
+              <line x1="66" y1="64" x2="294" y2="64" class="sb-home-mini-arrow" />
+              <path d="M 287 60 L 294 64 L 287 68" class="sb-home-mini-arrow" />
+              <rect x="132" y="55" width="96" height="18" rx="3" class="sb-home-mini-label-bg" />
+              <text x="180" y="68" text-anchor="middle" class="sb-home-mini-label">Message #42</text>
+              <line x1="294" y1="100" x2="66" y2="100" class="sb-home-mini-arrow" />
+              <path d="M 73 96 L 66 100 L 73 104" class="sb-home-mini-arrow" />
+              <rect x="138" y="91" width="84" height="18" rx="3" class="sb-home-mini-label-bg" />
+              <text x="180" y="104" text-anchor="middle" class="sb-home-mini-label">Reply #42</text>
+              <line x1="66" y1="136" x2="294" y2="136" class="sb-home-mini-arrow" />
+              <path d="M 287 132 L 294 136 L 287 140" class="sb-home-mini-arrow" />
+              <rect x="136" y="127" width="88" height="18" rx="3" class="sb-home-mini-label-bg" />
+              <text x="180" y="140" text-anchor="middle" class="sb-home-mini-label">Replay #42</text>
+              <text x="180" y="172" text-anchor="middle" class="sb-home-mini-prompt">What happens next?</text>
+            </svg>
+          </div>
+
+          <div id="home-sandbox-mount" class="sb-home-mount" hidden></div>
+        </article>
+
         <p class="more-link fade-in"><a class="text-link" href="/work/">See all work</a></p>
       </div>
     </section>
@@ -351,5 +396,6 @@
   <script src="/assets/js/vendor/three.min.js"></script>
   <script src="/assets/js/hero-globe.js"></script>
   <script src="/assets/js/home-research.js"></script>
+  <script src="/assets/js/sandbox/home-loader.js"></script>
 </body>
 </html>

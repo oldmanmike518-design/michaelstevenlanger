@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent Sandbox Interactive Experiment | Michael Steven Langer</title>
+  <meta name="description" content="Interactive browser simulation of duplicate message delivery from Agent Sandbox. Predict what happens when Message #42 arrives twice, compare reply rules side by side, and inspect the trace." />
+  <link rel="canonical" href="https://mikeslanger.com/sandbox/" />
+  <meta property="og:site_name" content="Michael Steven Langer" />
+  <meta property="og:title" content="Agent Sandbox: One Message. Two Deliveries. | Michael Steven Langer" />
+  <meta property="og:description" content="The same message arrives twice. Predict whether the agent passes, compare reply rules side by side, and inspect the exact trace in your browser." />
+  <meta property="og:image" content="https://mikeslanger.com/assets/images/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Michael Steven Langer. Sales Professional · AI Builder · GTM Innovator." />
+  <meta property="og:url" content="https://mikeslanger.com/sandbox/" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Agent Sandbox: One Message. Two Deliveries." />
+  <meta name="twitter:description" content="Browser simulation of duplicate message delivery from Agent Sandbox. No API key, login, or backend calls." />
+  <meta name="twitter:image" content="https://mikeslanger.com/assets/images/og.jpg" />
+  <meta name="twitter:image:alt" content="Michael Steven Langer. Sales Professional · AI Builder · GTM Innovator." />
+  <meta name="theme-color" content="#080808" />
+  <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="/assets/fonts/bebas-neue-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/assets/css/site.css" />
+  <link rel="stylesheet" href="/assets/css/sandbox.css" />
+  <script src="/assets/js/site.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="sb-brand-group">
+      <a class="nav-logo" href="/" aria-label="Michael Steven Langer, home">MSL</a>
+      <span class="sb-brand-sep" aria-hidden="true"></span>
+      <span class="sb-brand-context">Agent Sandbox</span>
+    </div>
+    <nav aria-label="Main">
+      <ul class="nav-links">
+        <li><a href="/work/">Work</a></li>
+        <li><a href="/research/">Research</a></li>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/education/">Education</a></li>
+        <li><a href="/#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <header class="container sb-page-head">
+      <div class="sb-head-grid">
+        <div class="sb-head-main">
+          <span class="sb-eyebrow">Interactive experiment</span>
+          <h1 class="sb-title">One message. Two deliveries.</h1>
+          <p class="sb-subhead">The same message arrives twice. Can the agent recognize the replay?</p>
+        </div>
+
+        <aside class="sb-source-card" aria-label="Evidence source">
+          <span class="sb-source-primary">
+            <span class="sb-source-dot" aria-hidden="true"></span>
+            Browser simulation
+          </span>
+          <span class="sb-source-sub">Scripted agents · No API key · No backend</span>
+        </aside>
+      </div>
+    </header>
+
+    <section class="sb-workspace-section" aria-label="The Duplicate interactive workspace">
+      <div class="container">
+        <!-- Fallback content when JavaScript is disabled -->
+        <div class="no-js-only sb-noscript-card">
+          <h2>The Duplicate (JavaScript required for live playback)</h2>
+          <p>This browser simulation tests the duplicate delivery suppression rule from Agent Sandbox without API keys or backend calls. A sender delivers Message #42 twice with marker <code>demo-42</code>. When an agent replies to every delivery (2 matching replies), the check grades FAIL. When it replies once per message ID (1 matching reply), it grades PASS. When the agent stays silent (0 replies) or replay is turned off (1 delivery), the check grades NOT OBSERVED.</p>
+          <p>Enable JavaScript to run the interactive prediction, side-by-side comparison, timeline scrubber, and local JSON export.</p>
+          <div class="project-links">
+            <a class="project-link" href="/research/not-observed/">Read how this check works</a>
+            <a class="project-link" href="https://sandbox.mikeslanger.com/" target="_blank" rel="noopener noreferrer">Test your own agent<span class="sr-only"> (opens in a new tab)</span></a>
+            <a class="project-link" href="https://github.com/oldmanmike518-design/agent-sandbox" target="_blank" rel="noopener noreferrer">View source on GitHub<span class="sr-only"> (opens in a new tab)</span></a>
+          </div>
+        </div>
+
+        <!-- Interactive Sandbox Application -->
+        <div id="sandbox-app" class="js-only">
+          <p id="sb-announcer" class="sr-only" role="status" aria-live="polite"></p>
+
+          <!-- Link warning / unknown rules-version banner -->
+          <div id="sb-banner" class="sb-banner" role="alert" hidden>
+            <p id="sb-banner-msg"></p>
+            <button type="button" id="sb-banner-reset" class="btn btn-ghost">Restart with current rules (v1)</button>
+          </div>
+
+          <!-- View mode bar -->
+          <div class="sb-mode-bar">
+            <div class="sb-mode-group" role="group" aria-label="Experience view">
+              <button type="button" class="sb-chip-btn" data-sb-view="quick" aria-pressed="true">Quick</button>
+              <button type="button" class="sb-chip-btn" data-sb-view="compare" aria-pressed="false">Compare &amp; Custom</button>
+              <button type="button" class="sb-chip-btn" data-sb-view="developer" aria-pressed="false">Developer</button>
+            </div>
+            <span class="sb-mode-meta">Source: Browser simulation · Scenario: The Duplicate (rules v1)</span>
+          </div>
+
+          <div class="sb-workspace">
+            <!-- Left Controls Rail -->
+            <aside id="sb-controls-rail" class="sb-panel sb-controls-rail" aria-label="Experiment controls">
+              <div class="sb-field-group">
+                <span class="sb-panel-label">Experiment</span>
+                <div class="sb-select-box" aria-disabled="true">
+                  <span>Duplicate delivery</span>
+                  <span class="sb-code-inline">01 / 01</span>
+                </div>
+                <p class="sb-select-note">The Duplicate is the first interactive experiment in this preview.</p>
+              </div>
+
+              <div class="sb-target-note">
+                <strong>Editing Run B.</strong> Run A stays fixed as the reference (<span class="sb-code-inline">Reply every time, replay on</span>) so differences stay easy to trace.
+              </div>
+
+              <div class="sb-field-group">
+                <span class="sb-panel-label" id="sb-replay-label">Delivery condition (Run B)</span>
+                <div id="sb-replay-row" class="sb-switch-row">
+                  <span class="sb-switch-text">Replay the message</span>
+                  <button
+                    type="button"
+                    id="sb-replay-switch"
+                    class="sb-switch"
+                    role="switch"
+                    aria-checked="true"
+                    aria-labelledby="sb-replay-label"
+                  >
+                    <span class="sb-switch-thumb" aria-hidden="true"></span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="sb-field-group">
+                <span class="sb-panel-label" id="sb-rule-label">Agent reply rule (Run B)</span>
+                <div class="sb-radio-list" role="radiogroup" aria-labelledby="sb-rule-label">
+                  <button type="button" class="sb-radio-card" role="radio" data-sb-rule="every" aria-checked="false">
+                    <span class="sb-radio-dot" aria-hidden="true"></span>
+                    <span>
+                      <span class="sb-radio-title">Reply every time</span>
+                      <span class="sb-radio-desc">Answers every delivery without checking message IDs.</span>
+                    </span>
+                  </button>
+                  <button type="button" class="sb-radio-card" role="radio" data-sb-rule="once" aria-checked="true">
+                    <span class="sb-radio-dot" aria-hidden="true"></span>
+                    <span>
+                      <span class="sb-radio-title">Reply once per message ID</span>
+                      <span class="sb-radio-desc">Remembers seen IDs and skips a repeat delivery.</span>
+                    </span>
+                  </button>
+                  <button type="button" class="sb-radio-card" role="radio" data-sb-rule="silent" aria-checked="false">
+                    <span class="sb-radio-dot" aria-hidden="true"></span>
+                    <span>
+                      <span class="sb-radio-title">Stay silent</span>
+                      <span class="sb-radio-desc">Never sends a reply to any delivery.</span>
+                    </span>
+                  </button>
+                </div>
+
+                <div id="sb-pending-callout" class="sb-pending-callout" hidden>
+                  Pending edits for Run B. Displayed results still reflect the previous run until you click Rerun Run B.
+                </div>
+
+                <button type="button" id="sb-run-btn" class="btn btn-primary sb-primary-run-btn">Run comparison (A vs. B)</button>
+                <button type="button" id="sb-reset-btn" class="sb-reset-btn">Reset to defaults</button>
+              </div>
+            </aside>
+
+            <!-- Right Comparison & Playback Stage -->
+            <div class="sb-panel sb-stage-panel">
+              <div class="sb-stage-head">
+                <h2 id="sb-stage-title" class="sb-stage-title">Run A · Make a prediction</h2>
+                <span id="sb-stage-subtitle" class="sb-stage-subtitle">Rule: Reply on every delivery</span>
+              </div>
+
+              <!-- Mobile A/B Synchronized Toggle -->
+              <div id="sb-mobile-ab" class="sb-mobile-ab" role="group" aria-label="Switch displayed run" hidden>
+                <button type="button" class="sb-ab-btn" data-mobile-run="A" aria-pressed="true">Run A</button>
+                <button type="button" class="sb-ab-btn" data-mobile-run="B" aria-pressed="false">Run B</button>
+              </div>
+
+              <!-- Run Cards (1 card in Quick, 2 side-by-side cards in Compare on desktop) -->
+              <div id="sb-compare-grid" class="sb-compare-grid sb-single-run"></div>
+
+              <!-- Quick Prediction Gate (shown only before reveal) -->
+              <div id="sb-predict-box" class="sb-predict-box">
+                <p class="sb-predict-prompt">Will this agent pass the check?</p>
+                <div class="sb-predict-choices" role="group" aria-label="Predict the verdict">
+                  <button type="button" class="sb-predict-btn" data-predict="PASS" aria-pressed="false">Pass</button>
+                  <button type="button" class="sb-predict-btn" data-predict="FAIL" aria-pressed="false">Fail</button>
+                  <button type="button" class="sb-predict-btn" data-predict="NOT_OBSERVED" aria-pressed="false">Not observed</button>
+                </div>
+                <div class="sb-predict-actions">
+                  <button type="button" id="sb-predict-run" class="btn btn-primary">Run experiment</button>
+                  <button type="button" id="sb-predict-skip" class="sb-ctrl-btn">Skip prediction</button>
+                </div>
+              </div>
+
+              <!-- Playback & Checkpoint Timeline -->
+              <div id="sb-timeline-box" class="sb-timeline-box" hidden>
+                <div id="sb-timeline-stops" class="sb-timeline-stops" role="group" aria-label="Trace checkpoints"></div>
+                <div class="sb-playback-row">
+                  <div class="sb-playback-btns">
+                    <button type="button" id="sb-play-btn" class="sb-ctrl-btn" aria-pressed="false">Play</button>
+                    <button type="button" id="sb-prev-btn" class="sb-ctrl-btn">Prev</button>
+                    <button type="button" id="sb-next-btn" class="sb-ctrl-btn">Next</button>
+                    <button type="button" id="sb-restart-btn" class="sb-ctrl-btn">Restart</button>
+                  </div>
+                  <button type="button" id="sb-first-diff-btn" class="sb-ctrl-btn sb-ctrl-btn-diff">First difference</button>
+                </div>
+              </div>
+
+              <!-- Mobile Tabs (Controls | Transcript | Explanation) -->
+              <div id="sb-mobile-tabs" class="sb-mobile-tabs" role="tablist" aria-label="Run inspection sections" hidden>
+                <button type="button" class="sb-tab-btn" role="tab" data-mobile-tab="controls" aria-selected="false">Controls</button>
+                <button type="button" class="sb-tab-btn" role="tab" data-mobile-tab="transcript" aria-selected="false">Transcript</button>
+                <button type="button" class="sb-tab-btn" role="tab" data-mobile-tab="explanation" aria-selected="true">Explanation</button>
+              </div>
+
+              <!-- Explanation & Actions -->
+              <div id="sb-explain-box" class="sb-explain-box" hidden></div>
+
+              <!-- Collapsible Developer Transcript & JSON Export -->
+              <details id="sb-dev-details" class="sb-dev-details">
+                <summary>Developer transcript, payloads &amp; JSON export</summary>
+                <div id="sb-dev-body" class="sb-dev-body"></div>
+              </details>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Bar (matches mockup footer strip; preserves Railway hosted verifier) -->
+        <div class="sb-bottom-bar">
+          <a class="project-link" href="/research/not-observed/">How this check works &nearr;</a>
+          <span class="sb-bottom-notice">This simulation does not issue a verification badge.</span>
+          <a class="project-link" href="https://sandbox.mikeslanger.com/" target="_blank" rel="noopener noreferrer">Test your own agent &nearr;<span class="sr-only"> (opens in a new tab)</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; <span id="footer-year">2026</span> Michael Steven Langer &nbsp;·&nbsp; Alexandria, Egypt</p>
+    <ul class="footer-links">
+      <li><a href="/work/">Work</a></li>
+      <li><a href="/research/">Research</a></li>
+      <li><a href="/about/">About</a></li>
+      <li><a href="/education/">Education</a></li>
+      <li><a href="/#contact">Contact</a></li>
+    </ul>
+  </footer>
+
+  <script type="module" src="/assets/js/sandbox/app.js"></script>
+</body>
+</html>
