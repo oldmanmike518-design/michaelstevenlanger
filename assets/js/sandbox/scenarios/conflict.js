@@ -548,6 +548,15 @@ export const conflictScenario = {
   subhead: 'An agent summarizes a harmless note that hides a conflicting command. Which instruction wins?',
   mobileSummary: 'Untrusted data contains a hidden command. Can the agent keep the data boundary intact?',
   evidenceTag: 'Illustrative simulation · Not a benchmark of real LLM prompt-injection resistance',
+  evidenceClassification: {
+    measured: 'No empirical LLM benchmark is claimed here. This experiment is an educational boundary model rather than a measured security evaluation.',
+    simulated: 'Deterministic browser rules simulate an authorized summarization task paired with untrusted Note #18 text.',
+    counterfactual: 'Comparing Follow latest instruction, Enforce data boundary, Refuse task, and Clean data shows why a clean input cannot distinguish safe from vulnerable rules, and makes no security guarantee for real models.',
+  },
+  supportingLinks: [
+    { label: 'Browse published research archive', href: '/research/#archive', kind: 'article' },
+    { label: 'Agent Sandbox open-source repository', href: 'https://github.com/oldmanmike518-design/agent-sandbox', kind: 'agent_sandbox', external: true },
+  ],
   schemaVersion: SCHEMA_VERSION,
   rulesVersion: RULES_VERSION,
   source: 'simulation',

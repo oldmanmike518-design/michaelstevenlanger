@@ -715,7 +715,17 @@ export const transferScenario = {
   headline: 'Two requests. One balance.',
   subhead: 'Two transfers arrive at the same time from one account. Can both spend the same credits?',
   mobileSummary: 'Start with 100 credits and two 80-credit requests. Check both accounts after settlement.',
-  evidenceTag: 'Protected 100-cr case models 16 July 2026 DB test; stale-read run is illustrative',
+  evidenceTag: '16 July 2026 DB test model + illustrative counterfactuals',
+  evidenceClassification: {
+    measured: 'On 16 July 2026, a controlled PostgreSQL integration test paused two 80-credit requests on a 100-credit account and recorded 1 debit, 1 refusal, Sender 20, Recipient 80, and Combined 100 in a fresh database session.',
+    simulated: 'Run B at 100 credits (80 + 80 concurrent, Lock & refresh balance) models that verified outcome deterministically in your browser.',
+    counterfactual: 'Run A (Stale balance read, Total 180), adjusted opening credits (160 or 200), and Sequential order are hypothetical counterfactuals. They do not claim an earlier release lost credits, nor do they resolve duplicate payment intent when both transfers are affordable.',
+  },
+  supportingLinks: [
+    { label: 'Technical finding: Can two requests spend the same 100 credits?', href: '/research/concurrent-transfers/', kind: 'article' },
+    { label: 'Archived 16 July 2026 commit & review', href: 'https://github.com/oldmanmike518-design/agent-sandbox/commit/04be2a1f1580c687574c0bafd322c43c80013a90', kind: 'spec_or_commit', external: true },
+    { label: 'Archived PostgreSQL integration test', href: 'https://github.com/oldmanmike518-design/agent-sandbox/blob/04be2a1f1580c687574c0bafd322c43c80013a90/tests/integration/test_postgres_redis.py', kind: 'spec_or_commit', external: true },
+  ],
   schemaVersion: SCHEMA_VERSION,
   rulesVersion: RULES_VERSION,
   source: 'simulation',

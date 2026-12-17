@@ -2,15 +2,19 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://mikeslanger.com/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-18</lastmod>
   </url>
   <url>
     <loc>https://mikeslanger.com/work/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-18</lastmod>
+  </url>
+  <url>
+    <loc>https://mikeslanger.com/sandbox/</loc>
+    <lastmod>2026-12-18</lastmod>
   </url>
   <url>
     <loc>https://mikeslanger.com/research/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-18</lastmod>
   </url>
   <url>
     <loc>https://mikeslanger.com/research/grant-check/</loc>
@@ -18,7 +22,7 @@
   </url>
   <url>
     <loc>https://mikeslanger.com/research/not-observed/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-18</lastmod>
   </url>
   <url>
     <loc>https://mikeslanger.com/research/oral-defense/</loc>
@@ -26,7 +30,7 @@
   </url>
   <url>
     <loc>https://mikeslanger.com/research/concurrent-transfers/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-18</lastmod>
   </url>
   <url>
     <loc>https://mikeslanger.com/research/inbox-replay/</loc>

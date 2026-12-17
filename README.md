@@ -25,6 +25,7 @@ Contact details live in the `#contact` section on the home page. Other pages lin
 
 ```
 index.html
+sandbox/index.html            Interactive Agent Sandbox (3 browser simulations)
 work/index.html
 research/
   index.html
@@ -56,6 +57,8 @@ assets/
     about.css                 travel map and place list
     education.css             education landing page and survey layout
     research.css              research hub, study pages, and cross-section research cards
+    sandbox.css               interactive /sandbox/ workspace, diagrams, evidence, and collaboration bands
+    sandbox-preview.css       lightweight on-demand preview card on the home page
   js/
     site.js                   shared behavior: header state, fade in, email, cursor trail, legacy hash redirects
     hero-globe.js             decorative hero globe (home)
@@ -63,6 +66,16 @@ assets/
     travel-map.js             interactive travel map (about)
     research-index.js         archive search, category filtering, and research/data/index.json reader
     grant-check.js            interactive 12-case replay workbench for /research/grant-check/
+    sandbox/
+      engine.js               scenario registry, trace builder, and JSON export helper
+      compare.js              observable-behavior comparison and first-difference detector
+      link-state.js           strict allowlist URL fragment codec
+      diagram.js              CSP-safe SVG sequence diagram renderer
+      metrics.js              privacy-conscious aggregate measurement schema (disabled by default; zero external dependencies)
+      app.js                  reusable /sandbox/ controller
+      home-loader.js          on-demand home page loader (defers full player until click)
+      quick-widget.js         lightweight home page Quick widget
+      scenarios/              duplicate.js, conflict.js, transfer.js
     vendor/
       three.min.js            Three.js r134, unmodified, with its license
       three.LICENSE.txt

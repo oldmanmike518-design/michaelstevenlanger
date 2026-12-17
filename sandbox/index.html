@@ -227,12 +227,86 @@
         </div>
       </div>
     </section>
+
+    <!-- Evidence classification & distinction between browser simulations and hosted verifier -->
+    <section class="section section-alt sb-context-section" id="evidence" aria-labelledby="sb-evidence-heading">
+      <div class="container">
+        <span class="section-label">Scientific scope &amp; source records</span>
+        <h2 class="section-title" id="sb-evidence-heading">Measured records, simulations, and counterfactuals.</h2>
+        <div class="divider"></div>
+        <p class="lede">Each experiment above runs deterministically in your browser with zero external calls. The cards below separate archived measurements from browser simulations and hypothetical counterfactuals for the active scenario.</p>
+
+        <div id="sb-evidence-record" class="sb-evidence-record">
+          <div class="sb-evidence-grid">
+            <article class="sb-evidence-card" data-tone="pass">
+              <span class="sb-evidence-kicker">Measured record</span>
+              <p class="sb-evidence-body">Archived specification (INTEROP_SPEC.md) and evaluator code (evaluators.py) from 19 July 2026 define the four-row duplicate_delivery_suppression scoring matrix; the 16 July 2026 PostgreSQL test recorded 1 debit and 1 refusal on 100 credits.</p>
+            </article>
+            <article class="sb-evidence-card" data-tone="neutral">
+              <span class="sb-evidence-kicker">Browser simulation</span>
+              <p class="sb-evidence-body">All three experiments execute scripted deterministic logic locally in JavaScript. They do not call LLMs, store inputs, or issue verification badges.</p>
+            </article>
+            <article class="sb-evidence-card" data-tone="hold">
+              <span class="sb-evidence-kicker">Hypothetical counterfactual</span>
+              <p class="sb-evidence-body">The Conflicting Instruction, stale-read failure model, and adjusted balances (160 or 200 credits) illustrate failure modes and edge cases without claiming security guarantees or past data loss.</p>
+            </article>
+          </div>
+        </div>
+
+        <div class="sb-distinction-grid" aria-label="Browser simulations versus hosted Agent Sandbox service">
+          <article class="sb-distinction-card">
+            <span class="sb-panel-label">Interactive website experience · mikeslanger.com/sandbox/</span>
+            <h3>Browser simulations (this page)</h3>
+            <p>Deterministic, self-contained teaching and inspection scenarios running entirely in your browser. Zero accounts, zero API keys, zero network traffic, and no official verification badge.</p>
+          </article>
+          <article class="sb-distinction-card">
+            <span class="sb-panel-label">Separate hosted service · sandbox.mikeslanger.com</span>
+            <h3>Hosted Agent Sandbox verifier</h3>
+            <p>The separate open-source API service where developers connect their own autonomous agent against a live test partner to run all eight interoperability checks and receive a commit-referenced report.</p>
+            <p class="sb-distinction-links">
+              <a class="project-link" href="https://sandbox.mikeslanger.com/" target="_blank" rel="noopener noreferrer">Test your own agent &nearr;<span class="sr-only"> (opens in a new tab)</span></a>
+              <a class="project-link" href="/work/#agent-sandbox">Read case study</a>
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Open-source repositories & research collaboration (non-commercial, existing channels) -->
+    <section class="section sb-context-section" id="collaborate" aria-labelledby="sb-collab-heading">
+      <div class="container">
+        <div class="sb-collab-grid">
+          <article class="sb-collab-card">
+            <span class="section-label">Open-source repositories</span>
+            <h2 class="sb-collab-title">Inspect the code or follow ongoing work.</h2>
+            <p>Both the Agent Sandbox verification service and this static website are open for inspection on GitHub. Starring a repository or following my profile is the easiest way to track new checks, write-ups, and fixes.</p>
+            <div class="sb-collab-actions">
+              <a class="btn btn-ghost" href="https://github.com/oldmanmike518-design/agent-sandbox" target="_blank" rel="noopener noreferrer" data-sb-repo="agent_sandbox" data-sb-surface="collaboration_section">&#9734; Star agent-sandbox<span class="sr-only"> on GitHub (opens in a new tab)</span></a>
+              <a class="project-link" href="https://github.com/oldmanmike518-design" target="_blank" rel="noopener noreferrer" data-sb-repo="github_profile" data-sb-surface="collaboration_section">Follow @oldmanmike518-design<span class="sr-only"> on GitHub (opens in a new tab)</span></a>
+              <a class="project-link" href="https://github.com/oldmanmike518-design/michaelstevenlanger" target="_blank" rel="noopener noreferrer" data-sb-repo="website_source" data-sb-surface="collaboration_section">Website source<span class="sr-only"> on GitHub (opens in a new tab)</span></a>
+            </div>
+          </article>
+
+          <article class="sb-collab-card">
+            <span class="section-label">Research collaboration</span>
+            <h2 class="sb-collab-title" id="sb-collab-heading">Reproduce, challenge, or extend these findings.</h2>
+            <p>I welcome correspondence from researchers, AI engineers, and organizations interested in reproducing these checks, challenging the scoring rules, or testing an agent against the open specification. This is independent exploratory research and open-source tooling, not a commercial verification service.</p>
+            <div class="sb-collab-actions">
+              <a class="btn btn-primary" href="/#contact" data-sb-collab="contact_page">Get in touch</a>
+              <a class="project-link" href="https://tally.so/r/Z99pLv" target="_blank" rel="noopener noreferrer" data-sb-collab="inquiry_form">Share context via inquiry form<span class="sr-only"> (opens in a new tab)</span></a>
+              <a class="project-link" href="https://github.com/oldmanmike518-design/agent-sandbox/issues" target="_blank" rel="noopener noreferrer" data-sb-collab="github_repo">Open a GitHub issue<span class="sr-only"> on agent-sandbox (opens in a new tab)</span></a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
     <p>&copy; <span id="footer-year">2026</span> Michael Steven Langer &nbsp;·&nbsp; Alexandria, Egypt</p>
     <ul class="footer-links">
       <li><a href="/work/">Work</a></li>
+      <li><a href="/sandbox/" aria-current="page">Sandbox</a></li>
       <li><a href="/research/">Research</a></li>
       <li><a href="/about/">About</a></li>
       <li><a href="/education/">Education</a></li>

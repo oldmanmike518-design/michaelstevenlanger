@@ -6,6 +6,7 @@ import { getScenario, executeRun, buildExportPayload } from './engine.js';
 import { compareRuns } from './compare.js';
 import { encodeLinkState, parseLinkState } from './link-state.js';
 import { renderSequenceDiagram } from './diagram.js';
+import { recordMetric } from './metrics.js';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -103,6 +104,7 @@ function init() {
     state.shareMessage = '';
     state.mobileTab = 'explanation';
     render();
+    recordMetric('sandbox_launch', { surface: 'sandbox_page', scenario: sc.id });
     announce(`Loaded experiment: ${sc.title}. ${sc.subhead}`);
   }
 
@@ -155,8 +157,10 @@ function init() {
   const explainBox = document.getElementById('sb-explain-box');
   const devDetails = document.getElementById('sb-dev-details');
   const devBody = document.getElementById('sb-dev-body');
+  const evidenceRecordWrap = document.getElementById('sb-evidence-record');
 
   applyParsedHash(window.location.hash);
+  recordMetric('sandbox_launch', { surface: 'sandbox_page', scenario: state.scenarioId });
 
   function hasPendingB() {
     const sc = activeScenario();
@@ -532,6 +536,11 @@ function init() {
         state.atIndex = sc.checkpoints.length - 1;
         state.animateStep = sc.checkpoints.length - 1;
         state.mobileTab = 'explanation';
+        recordMetric('comparison_run', {
+          scenario: sc.id,
+          view: 'compare',
+          has_difference: comparison.hasDifference,
+        });
         render();
         announce(
           `Comparison ready. Run A: ${expA.verdictLabel}. Run B: ${expB.verdictLabel}. ${comparison.summary}`
@@ -551,11 +560,28 @@ function init() {
           state.atIndex = sc.checkpoints.length - 1;
           state.animateStep = sc.checkpoints.length - 1;
           state.mobileTab = 'explanation';
+          const { comparison: nextCmp } = computeTraces();
+          recordMetric('comparison_run', {
+            scenario: sc.id,
+            view: 'compare',
+            has_difference: nextCmp.hasDifference,
+          });
           render();
           announce(sc.quickSecondaryAction.announce);
         });
         actions.appendChild(secBtn);
       }
+
+      // Quiet post-result GitHub links (strictly gated behind revealed === true)
+      const quickStar = el('a', 'project-link', '☆ Star agent-sandbox');
+      quickStar.href = 'https://github.com/oldmanmike518-design/agent-sandbox';
+      quickStar.target = '_blank';
+      quickStar.rel = 'noopener noreferrer';
+      quickStar.appendChild(el('span', 'sr-only', ' on GitHub (opens in a new tab)'));
+      quickStar.addEventListener('click', () => {
+        recordMetric('repo_click', { target: 'agent_sandbox', surface: 'post_result' });
+      });
+      actions.appendChild(quickStar);
       explainBox.appendChild(actions);
     } else {
       const focusExp = sc.explainRun(focusTrace);
@@ -624,12 +650,25 @@ function init() {
       });
       actions.appendChild(tryBtn);
 
-      const starLink = el('a', 'project-link', '☆ Star on GitHub');
+      const starLink = el('a', 'project-link', '☆ Star agent-sandbox');
       starLink.href = 'https://github.com/oldmanmike518-design/agent-sandbox';
       starLink.target = '_blank';
       starLink.rel = 'noopener noreferrer';
-      starLink.appendChild(el('span', 'sr-only', ' (opens in a new tab)'));
+      starLink.appendChild(el('span', 'sr-only', ' on GitHub (opens in a new tab)'));
+      starLink.addEventListener('click', () => {
+        recordMetric('repo_click', { target: 'agent_sandbox', surface: 'post_result' });
+      });
       actions.appendChild(starLink);
+
+      const followLink = el('a', 'project-link', 'Follow on GitHub');
+      followLink.href = 'https://github.com/oldmanmike518-design';
+      followLink.target = '_blank';
+      followLink.rel = 'noopener noreferrer';
+      followLink.appendChild(el('span', 'sr-only', ': @oldmanmike518-design (opens in a new tab)'));
+      followLink.addEventListener('click', () => {
+        recordMetric('repo_click', { target: 'github_profile', surface: 'post_result' });
+      });
+      actions.appendChild(followLink);
 
       explainBox.appendChild(actions);
 
@@ -771,6 +810,8 @@ function init() {
       const dlBtn = el('button', 'sb-ctrl-btn', 'Download trace JSON');
       dlBtn.type = 'button';
       dlBtn.addEventListener('click', () => {
+        const exportMode = state.view === 'quick' ? 'single' : 'compare';
+        recordMetric('trace_export', { scenario: sc.id, mode: exportMode });
         const payload = buildExportPayload(
           sc.id,
           traceA,
@@ -794,7 +835,69 @@ function init() {
       const howLink = el('a', 'project-link', sc.researchLabel || 'How this check works');
       howLink.href = sc.researchUrl;
       devActions.appendChild(howLink);
+
+      if (Array.isArray(sc.supportingLinks)) {
+        sc.supportingLinks
+          .filter((l) => l.external)
+          .slice(0, 1)
+          .forEach((srcLink) => {
+            const a = el('a', 'project-link', srcLink.label);
+            a.href = srcLink.href;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.appendChild(el('span', 'sr-only', ' (opens in a new tab)'));
+            a.addEventListener('click', () => {
+              recordMetric('repo_click', {
+                target: srcLink.kind === 'agent_sandbox' ? 'agent_sandbox' : 'spec_or_commit',
+                surface: 'developer_panel',
+              });
+            });
+            devActions.appendChild(a);
+          });
+      }
       devBody.appendChild(devActions);
+    }
+  }
+
+  function renderEvidenceRecord(sc) {
+    if (!evidenceRecordWrap || !sc.evidenceClassification) return;
+    clear(evidenceRecordWrap);
+
+    const grid = el('div', 'sb-evidence-grid');
+    const items = [
+      ['Measured record', 'pass', sc.evidenceClassification.measured],
+      ['Browser simulation', 'neutral', sc.evidenceClassification.simulated],
+      ['Hypothetical counterfactual', 'hold', sc.evidenceClassification.counterfactual],
+    ];
+    items.forEach(([title, tone, body]) => {
+      const card = el('article', 'sb-evidence-card');
+      card.setAttribute('data-tone', tone);
+      card.appendChild(el('span', 'sb-evidence-kicker', title));
+      card.appendChild(el('p', 'sb-evidence-body', body));
+      grid.appendChild(card);
+    });
+    evidenceRecordWrap.appendChild(grid);
+
+    if (Array.isArray(sc.supportingLinks) && sc.supportingLinks.length > 0) {
+      const linkRow = el('div', 'sb-supporting-links');
+      linkRow.appendChild(el('span', 'sb-supporting-label', `Supporting records (${sc.title}):`));
+      sc.supportingLinks.forEach((item) => {
+        const a = el('a', 'project-link', item.label);
+        a.href = item.href;
+        if (item.external) {
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.appendChild(el('span', 'sr-only', ' (opens in a new tab)'));
+          a.addEventListener('click', () => {
+            recordMetric('repo_click', {
+              target: item.kind === 'agent_sandbox' ? 'agent_sandbox' : 'spec_or_commit',
+              surface: 'evidence_section',
+            });
+          });
+        }
+        linkRow.appendChild(a);
+      });
+      evidenceRecordWrap.appendChild(linkRow);
     }
   }
 
@@ -938,6 +1041,7 @@ function init() {
 
     renderExplanation(sc, traceA, traceB, comparison);
     renderDeveloperTranscript(sc, traceA, traceB, comparison);
+    renderEvidenceRecord(sc);
     syncHash();
     state.animateStep = -1;
   }
@@ -990,8 +1094,18 @@ function init() {
       state.atIndex = sc.checkpoints.length - 1;
       state.animateStep = sc.checkpoints.length - 1;
       state.mobileTab = 'explanation';
-      const { traceB } = computeTraces();
+      const { traceB, comparison } = computeTraces();
       const expB = sc.explainRun(traceB);
+      recordMetric('experiment_completed', {
+        scenario: sc.id,
+        view: state.view,
+        verdict: traceB.evaluation.verdict,
+      });
+      recordMetric('comparison_run', {
+        scenario: sc.id,
+        view: state.view === 'developer' ? 'developer' : 'compare',
+        has_difference: comparison.hasDifference,
+      });
       render();
       announce(`Run B complete: ${expB.verdictLabel}. ${expB.countsLabel}. ${expB.summary}`);
     });
@@ -1029,6 +1143,11 @@ function init() {
     state.animateStep = sc.checkpoints.length - 1;
     const { traceA } = computeTraces();
     const expA = sc.explainRun(traceA);
+    recordMetric('experiment_completed', {
+      scenario: sc.id,
+      view: 'quick',
+      verdict: traceA.evaluation.verdict,
+    });
     render();
     announce(`Run A complete: ${expA.verdictLabel}. ${expA.countsLabel}. ${expA.summary}`);
   }
@@ -1143,6 +1262,25 @@ function init() {
       }
     });
   }
+
+  // Delegate measurement for static collaboration & repository links outside the workspace
+  document.querySelectorAll('[data-sb-repo]').forEach((link) => {
+    link.addEventListener('click', () => {
+      recordMetric('repo_click', {
+        target: link.getAttribute('data-sb-repo'),
+        surface: link.getAttribute('data-sb-surface') || 'collaboration_section',
+      });
+    });
+  });
+
+  document.querySelectorAll('[data-sb-collab]').forEach((link) => {
+    link.addEventListener('click', () => {
+      recordMetric('collaboration_interest', {
+        channel: link.getAttribute('data-sb-collab'),
+        surface: 'sandbox_page',
+      });
+    });
+  });
 
   window.addEventListener('hashchange', () => {
     stopPlayback();

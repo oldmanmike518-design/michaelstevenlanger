@@ -5,6 +5,7 @@
 import { getScenario, executeRun } from './engine.js';
 import { renderSequenceDiagram } from './diagram.js';
 import { buildSandboxHref } from './link-state.js';
+import { recordMetric } from './metrics.js';
 
 const scenario = getScenario('duplicate');
 
@@ -21,6 +22,7 @@ function clear(node) {
 
 export function mountQuickPreview(mount, options = {}) {
   const fullLink = options.fullLink || null;
+  recordMetric('sandbox_launch', { surface: 'home_preview', scenario: 'duplicate' });
 
   const state = {
     configA: { ...scenario.defaultA },
@@ -146,6 +148,11 @@ export function mountQuickPreview(mount, options = {}) {
       runBtn.addEventListener('click', () => {
         state.revealed = true;
         state.at = 'after-replay';
+        recordMetric('experiment_completed', {
+          scenario: 'duplicate',
+          view: 'quick',
+          verdict: traceA.evaluation.verdict,
+        });
         render();
         announcer.textContent = `Run A complete: ${expA.verdictLabel}. ${expA.countsLabel}. ${expA.summary}`;
       });
@@ -158,6 +165,11 @@ export function mountQuickPreview(mount, options = {}) {
         state.prediction = 'SKIP';
         state.revealed = true;
         state.at = 'after-replay';
+        recordMetric('experiment_completed', {
+          scenario: 'duplicate',
+          view: 'quick',
+          verdict: traceA.evaluation.verdict,
+        });
         render();
         announcer.textContent = `Run A complete: ${expA.verdictLabel}. ${expA.countsLabel}. ${expA.summary}`;
       });
