@@ -132,11 +132,11 @@
           <div>
             <div class="sb-home-badges">
               <span class="sb-home-pill"><span class="sb-home-dot" aria-hidden="true"></span>Browser simulation</span>
-              <span class="sb-home-meta">Agent Sandbox · 1 of 3 experiments · No API key</span>
+              <span class="sb-home-meta">Agent Sandbox · 1 of 3 experiments · No sign-up</span>
             </div>
             <h3 class="sb-home-title" id="home-sandbox-title">One message. Two deliveries.</h3>
-            <p class="sb-home-sub">Can the agent recognize the replay?</p>
-            <p class="sb-home-copy">Watch Message #42 arrive twice, predict whether the agent passes, then compare reply rules side by side in your browser. Nothing here calls an LLM or writes to a database.</p>
+            <p class="sb-home-sub">The same message arrives twice. Can the agent tell it is a repeat?</p>
+            <p class="sb-home-copy">A good agent replies to the first copy and ignores the repeat. Guess whether this one gets it right, then watch what it does. It runs in your browser and nothing is sent anywhere.</p>
             <div class="sb-home-actions">
               <button type="button" id="home-sandbox-launch" class="btn btn-primary js-only">Try the experiment</button>
               <a id="home-sandbox-full-link" class="project-link" href="/sandbox/#v=1&amp;scenario=duplicate&amp;rules=1&amp;a=every&amp;ar=1&amp;b=once&amp;br=1&amp;view=quick&amp;run=A&amp;at=replay&amp;revealed=0">Open in full sandbox</a>
@@ -145,7 +145,7 @@
           </div>
 
           <div id="home-sandbox-static-diagram" class="sb-home-diagram">
-            <svg viewBox="0 0 360 194" role="img" aria-label="Compact sequence diagram: Sender sends Message #42, Agent sends Reply #42, Sender sends Replay #42, paused at What happens next?">
+            <svg viewBox="0 0 360 194" role="img" aria-label="Compact sequence diagram: Sender sends Message #42, Agent sends Reply #42, Sender sends a repeat of #42, paused at What happens next?">
               <line x1="66" y1="36" x2="66" y2="184" class="sb-home-mini-line" />
               <line x1="294" y1="36" x2="294" y2="184" class="sb-home-mini-line" />
               <rect x="28" y="10" width="76" height="24" rx="5" class="sb-home-mini-node" />
@@ -162,8 +162,8 @@
               <text x="180" y="104" text-anchor="middle" class="sb-home-mini-label">Reply #42</text>
               <line x1="66" y1="136" x2="294" y2="136" class="sb-home-mini-arrow" />
               <path d="M 287 132 L 294 136 L 287 140" class="sb-home-mini-arrow" />
-              <rect x="136" y="127" width="88" height="18" rx="3" class="sb-home-mini-label-bg" />
-              <text x="180" y="140" text-anchor="middle" class="sb-home-mini-label">Replay #42</text>
+              <rect x="128" y="127" width="104" height="18" rx="3" class="sb-home-mini-label-bg" />
+              <text x="180" y="140" text-anchor="middle" class="sb-home-mini-label">Repeat of #42</text>
               <text x="180" y="172" text-anchor="middle" class="sb-home-mini-prompt">What happens next?</text>
             </svg>
           </div>
