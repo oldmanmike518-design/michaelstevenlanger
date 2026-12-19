@@ -90,8 +90,11 @@ function init() {
     state.warning = parsed.warning;
     state.warningDetail = parsed.warningDetail;
 
-    if (state.view !== 'quick' && !parsed.hasParams) {
+    if (state.view !== 'quick' && !state.revealed) {
       state.revealed = true;
+      if (!rawHash || !/(?:^|[#&])at=/.test(rawHash)) {
+        state.atIndex = sc.checkpoints.length - 1;
+      }
     }
     if (!state.revealed) {
       state.atIndex = Math.min(state.atIndex, 2);
@@ -125,7 +128,6 @@ function init() {
   const headTitle = document.getElementById('sb-head-title');
   const headSubhead = document.getElementById('sb-head-subhead');
   const evidenceTag = document.getElementById('sb-evidence-tag');
-  const modeMeta = document.getElementById('sb-mode-meta');
   const bottomResearchLink = document.getElementById('sb-bottom-research-link');
 
   const bannerEl = document.getElementById('sb-banner');
@@ -134,7 +136,6 @@ function init() {
   const liveAnnouncer = document.getElementById('sb-announcer');
 
   const scenarioTabs = Array.from(document.querySelectorAll('[data-sb-scenario]'));
-  const scenarioSelect = document.getElementById('sb-scenario-select');
   const referenceNoteEl = document.getElementById('sb-reference-note');
   const dynamicControlsWrap = document.getElementById('sb-dynamic-controls');
 
@@ -975,9 +976,6 @@ function init() {
     if (headTitle) headTitle.textContent = sc.headline;
     if (headSubhead) headSubhead.textContent = sc.subhead;
     if (evidenceTag) evidenceTag.textContent = sc.evidenceTag;
-    if (modeMeta) {
-      modeMeta.textContent = `Source: Browser simulation · Scenario: ${sc.title} (rules v${sc.rulesVersion})`;
-    }
     renderSetup(sc, isQuick);
     if (bottomResearchLink) {
       bottomResearchLink.href = sc.researchUrl;
@@ -987,14 +985,11 @@ function init() {
       referenceNoteEl.textContent = sc.referenceNote;
     }
 
-    // Scenario switcher bar + controls select
+    // Scenario switcher bar
     scenarioTabs.forEach((btn) => {
       const id = btn.getAttribute('data-sb-scenario');
       btn.setAttribute('aria-pressed', id === sc.id ? 'true' : 'false');
     });
-    if (scenarioSelect && scenarioSelect.value !== sc.id) {
-      scenarioSelect.value = sc.id;
-    }
 
     // Warning banner (unsupported version or malformed link)
     if (bannerEl && bannerMsgEl) {
@@ -1121,14 +1116,6 @@ function init() {
       }
     });
   });
-
-  if (scenarioSelect) {
-    scenarioSelect.addEventListener('change', () => {
-      if (scenarioSelect.value !== state.scenarioId) {
-        switchScenario(scenarioSelect.value);
-      }
-    });
-  }
 
   modeBtns.forEach((btn) => {
     btn.addEventListener('click', () => {

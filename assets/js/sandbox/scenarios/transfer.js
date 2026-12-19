@@ -756,7 +756,7 @@ export const transferScenario = {
   quickSecondaryAction: {
     label: 'What if there is enough for both?',
     configB: { rule: 'locked', order: 'concurrent', balance: 160, amt1: 80, amt2: 80 },
-    announce: 'Run B updated to 160 opening credits with lock & refresh: both 80-credit transfers succeed and total stays 160.',
+    announce: 'Run B updated to 160 opening credits with Lock and re-check: both 80-credit transfers succeed and total stays 160.',
   },
   controls: [
     {
