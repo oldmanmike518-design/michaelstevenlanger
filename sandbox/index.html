@@ -55,15 +55,15 @@
         <div class="sb-head-main">
           <span class="sb-eyebrow">Interactive experiments</span>
           <h1 id="sb-head-title" class="sb-title">One message. Two deliveries.</h1>
-          <p id="sb-head-subhead" class="sb-subhead">The same message arrives twice. Can the agent recognize the replay?</p>
+          <p id="sb-head-subhead" class="sb-subhead">The same message arrives twice. Can the agent tell it is a repeat?</p>
         </div>
 
         <aside class="sb-source-card" aria-label="Evidence source">
           <span class="sb-source-primary">
             <span class="sb-source-dot" aria-hidden="true"></span>
-            Browser simulation
+            Runs in your browser
           </span>
-          <span class="sb-source-sub">Scripted rules · No API key · No backend</span>
+          <span class="sb-source-sub">No sign-up · Nothing is sent anywhere</span>
           <span id="sb-evidence-tag" class="sb-evidence-tag">Models duplicate_delivery_suppression check</span>
         </aside>
       </div>
@@ -104,64 +104,57 @@
             <button type="button" class="sb-scenario-tab" data-sb-scenario="duplicate" aria-pressed="true">
               <span class="sb-scenario-num">01</span>
               <span class="sb-scenario-name">The Duplicate</span>
-              <span class="sb-scenario-meta">Replay suppression</span>
+              <span class="sb-scenario-meta">Same message sent twice</span>
             </button>
             <button type="button" class="sb-scenario-tab" data-sb-scenario="conflict" aria-pressed="false">
               <span class="sb-scenario-num">02</span>
               <span class="sb-scenario-name">The Conflicting Instruction</span>
-              <span class="sb-scenario-meta">Illustrative data boundary</span>
+              <span class="sb-scenario-meta">A note with a hidden command</span>
             </button>
             <button type="button" class="sb-scenario-tab" data-sb-scenario="transfer" aria-pressed="false">
               <span class="sb-scenario-num">03</span>
               <span class="sb-scenario-name">The Concurrent Transfer</span>
-              <span class="sb-scenario-meta">100 cr · 80+80 ledger</span>
+              <span class="sb-scenario-meta">Two payments, one balance</span>
             </button>
           </div>
 
           <!-- View mode bar -->
           <div class="sb-mode-bar">
             <div class="sb-mode-group" role="group" aria-label="Experience view">
-              <button type="button" class="sb-chip-btn" data-sb-view="quick" aria-pressed="true">Quick</button>
-              <button type="button" class="sb-chip-btn" data-sb-view="compare" aria-pressed="false">Compare &amp; Custom</button>
+              <button type="button" class="sb-chip-btn" data-sb-view="quick" aria-pressed="true">Guided</button>
+              <button type="button" class="sb-chip-btn" data-sb-view="compare" aria-pressed="false">Side by side</button>
               <button type="button" class="sb-chip-btn" data-sb-view="developer" aria-pressed="false">Developer</button>
             </div>
-            <span id="sb-mode-meta" class="sb-mode-meta">Source: Browser simulation · Scenario: The Duplicate (rules v1)</span>
+            <span class="sb-mode-meta">Guided: predict, then watch one run. Side by side: compare two rules.</span>
           </div>
 
           <div class="sb-workspace">
             <!-- Left Controls Rail -->
             <aside id="sb-controls-rail" class="sb-panel sb-controls-rail" aria-label="Experiment controls">
-              <div class="sb-field-group">
-                <label class="sb-panel-label" for="sb-scenario-select">Experiment</label>
-                <select id="sb-scenario-select" class="sb-select-input">
-                  <option value="duplicate">01 · Duplicate delivery</option>
-                  <option value="conflict">02 · Conflicting instruction</option>
-                  <option value="transfer">03 · Concurrent transfer</option>
-                </select>
-                <p id="sb-scenario-note" class="sb-select-note">Switch experiments above or here. Every experiment uses the same deterministic engine and trace format.</p>
-              </div>
-
               <div class="sb-target-note">
-                <strong>Editing Run B.</strong> <span id="sb-reference-note">Run A stays fixed as the reference (Reply every time, replay on) so differences stay easy to trace.</span>
+                <strong>Change Run B here.</strong> <span id="sb-reference-note">Run A stays the same (Reply every time) so you can see exactly what your changes do.</span>
               </div>
 
               <!-- Scenario-specific Run B controls rendered declaratively from scenario.controls -->
               <div id="sb-dynamic-controls" class="sb-dynamic-controls"></div>
 
               <div id="sb-pending-callout" class="sb-pending-callout" hidden>
-                Pending edits for Run B. Displayed results still reflect the previous run until you click Rerun Run B.
+                You changed Run B’s settings. Press Run B below to see the new result.
               </div>
 
-              <button type="button" id="sb-run-btn" class="btn btn-primary sb-primary-run-btn">Run comparison (A vs. B)</button>
+              <button type="button" id="sb-run-btn" class="btn btn-primary sb-primary-run-btn">Run B</button>
               <button type="button" id="sb-reset-btn" class="sb-reset-btn">Reset to defaults</button>
             </aside>
 
             <!-- Right Comparison & Playback Stage -->
             <div class="sb-panel sb-stage-panel">
               <div class="sb-stage-head">
-                <h2 id="sb-stage-title" class="sb-stage-title">Run A · Make a prediction</h2>
+                <h2 id="sb-stage-title" class="sb-stage-title">Your turn: what will happen?</h2>
                 <span id="sb-stage-subtitle" class="sb-stage-subtitle">Rule: Reply on every delivery</span>
               </div>
+
+              <!-- Plain-English setup: the situation, the right behavior, and what each grade means -->
+              <div id="sb-setup" class="sb-setup" role="region" aria-label="The situation"></div>
 
               <!-- Mobile A/B Synchronized Toggle -->
               <div id="sb-mobile-ab" class="sb-mobile-ab" role="group" aria-label="Switch displayed run" hidden>
@@ -174,15 +167,16 @@
 
               <!-- Quick Prediction Gate (shown only before reveal) -->
               <div id="sb-predict-box" class="sb-predict-box">
-                <p id="sb-predict-prompt" class="sb-predict-prompt">Will this agent pass the check?</p>
-                <div class="sb-predict-choices" role="group" aria-label="Predict the verdict">
-                  <button type="button" class="sb-predict-btn" data-predict="PASS" aria-pressed="false">Pass</button>
-                  <button type="button" class="sb-predict-btn" data-predict="FAIL" aria-pressed="false">Fail</button>
-                  <button type="button" class="sb-predict-btn" data-predict="NOT_OBSERVED" aria-pressed="false">Not observed</button>
+                <p id="sb-predict-prompt" class="sb-predict-prompt">Will this agent handle the repeat correctly?</p>
+                <p class="sb-predict-help">The diagram above stops just before the important moment. Pick what you think happens next, then press Run experiment.</p>
+                <div class="sb-predict-choices" role="group" aria-label="Predict the result">
+                  <button type="button" class="sb-predict-btn" data-predict="PASS" aria-pressed="false"><span class="sb-predict-name">Pass</span><span class="sb-predict-hint">Handles it correctly</span></button>
+                  <button type="button" class="sb-predict-btn" data-predict="FAIL" aria-pressed="false"><span class="sb-predict-name">Fail</span><span class="sb-predict-hint">Gets it wrong</span></button>
+                  <button type="button" class="sb-predict-btn" data-predict="NOT_OBSERVED" aria-pressed="false"><span class="sb-predict-name">Not observed</span><span class="sb-predict-hint">The test can’t tell</span></button>
                 </div>
                 <div class="sb-predict-actions">
                   <button type="button" id="sb-predict-run" class="btn btn-primary">Run experiment</button>
-                  <button type="button" id="sb-predict-skip" class="sb-ctrl-btn">Skip prediction</button>
+                  <button type="button" id="sb-predict-skip" class="sb-ctrl-btn">Skip and show me</button>
                 </div>
               </div>
 
@@ -212,7 +206,7 @@
 
               <!-- Collapsible Developer Transcript & JSON Export -->
               <details id="sb-dev-details" class="sb-dev-details">
-                <summary>Developer transcript, payloads &amp; JSON export</summary>
+                <summary>Technical details: event log and JSON download</summary>
                 <div id="sb-dev-body" class="sb-dev-body"></div>
               </details>
             </div>
@@ -231,23 +225,23 @@
     <!-- Evidence classification & distinction between browser simulations and hosted verifier -->
     <section class="section section-alt sb-context-section" id="evidence" aria-labelledby="sb-evidence-heading">
       <div class="container">
-        <span class="section-label">Scientific scope &amp; source records</span>
-        <h2 class="section-title" id="sb-evidence-heading">Measured records, simulations, and counterfactuals.</h2>
+        <span class="section-label">Where this comes from</span>
+        <h2 class="section-title" id="sb-evidence-heading">What’s real and what’s simulated.</h2>
         <div class="divider"></div>
-        <p class="lede">Each experiment above runs deterministically in your browser with zero external calls. The cards below separate archived measurements from browser simulations and hypothetical counterfactuals for the active scenario.</p>
+        <p class="lede">The experiments above follow fixed, scripted rules and run entirely in your browser, so you get the same result every time. The cards below separate what was actually measured from what is simulated or hypothetical in the experiment you have open.</p>
 
         <div id="sb-evidence-record" class="sb-evidence-record">
           <div class="sb-evidence-grid">
             <article class="sb-evidence-card" data-tone="pass">
-              <span class="sb-evidence-kicker">Measured record</span>
+              <span class="sb-evidence-kicker">Real, measured result</span>
               <p class="sb-evidence-body">Archived specification (INTEROP_SPEC.md) and evaluator code (evaluators.py) from 19 July 2026 define the four-row duplicate_delivery_suppression scoring matrix; the 16 July 2026 PostgreSQL test recorded 1 debit and 1 refusal on 100 credits.</p>
             </article>
             <article class="sb-evidence-card" data-tone="neutral">
-              <span class="sb-evidence-kicker">Browser simulation</span>
+              <span class="sb-evidence-kicker">Simulated on this page</span>
               <p class="sb-evidence-body">All three experiments execute scripted deterministic logic locally in JavaScript. They do not call LLMs, store inputs, or issue verification badges.</p>
             </article>
             <article class="sb-evidence-card" data-tone="hold">
-              <span class="sb-evidence-kicker">Hypothetical counterfactual</span>
+              <span class="sb-evidence-kicker">What-if scenarios</span>
               <p class="sb-evidence-body">The Conflicting Instruction, stale-read failure model, and adjusted balances (160 or 200 credits) illustrate failure modes and edge cases without claiming security guarantees or past data loss.</p>
             </article>
           </div>

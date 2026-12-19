@@ -19,6 +19,19 @@ function clear(node) {
   while (node.firstChild) node.removeChild(node.firstChild);
 }
 
+const PREDICTION_LABELS = {
+  PASS: 'Pass',
+  FAIL: 'Fail',
+  NOT_OBSERVED: 'Not observed',
+};
+
+// Plain-English meaning of each grade, shown in the setup card.
+const GRADE_LEGEND = [
+  ['pass', 'Pass', 'it handled the situation correctly.'],
+  ['fail', 'Fail', 'it got it wrong.'],
+  ['hold', 'Not observed', 'the test never got to see the behavior it checks for, so it cannot grade it either way.'],
+];
+
 function verdictIcon(verdict) {
   if (verdict === 'PASS') return '✓';
   if (verdict === 'FAIL') return '✕';
@@ -131,6 +144,8 @@ function init() {
   const runBtn = document.getElementById('sb-run-btn');
   const resetBtn = document.getElementById('sb-reset-btn');
 
+  const workspaceEl = root.querySelector('.sb-workspace');
+  const setupBox = document.getElementById('sb-setup');
   const stageTitle = document.getElementById('sb-stage-title');
   const stageSubtitle = document.getElementById('sb-stage-subtitle');
   const mobileAbWrap = document.getElementById('sb-mobile-ab');
@@ -347,6 +362,51 @@ function init() {
     });
   }
 
+  function renderSetup(sc, isQuick) {
+    if (!setupBox) return;
+    clear(setupBox);
+    if (!sc.setup) {
+      setupBox.hidden = true;
+      return;
+    }
+    setupBox.hidden = false;
+
+    setupBox.appendChild(el('span', 'sb-setup-kicker', 'The situation'));
+    setupBox.appendChild(el('p', 'sb-setup-text', sc.setup.situation));
+
+    const goal = el('p', 'sb-setup-text');
+    goal.appendChild(el('strong', '', 'What should happen: '));
+    goal.appendChild(document.createTextNode(sc.setup.goal));
+    setupBox.appendChild(goal);
+
+    const tested = el('p', 'sb-setup-text');
+    if (isQuick) {
+      const rule = sc.rules.find((r) => r.id === state.configA.rule) || sc.rules[0];
+      tested.appendChild(el('strong', '', `${sc.setup.testedLabel || 'The agent you are testing'}: `));
+      tested.appendChild(document.createTextNode(`${rule.label}. ${rule.description}`));
+    } else {
+      tested.appendChild(el('strong', '', 'Side by side: '));
+      tested.appendChild(
+        document.createTextNode(
+          'Run A and Run B face the exact same situation but follow different rules. Change Run B’s settings, press Run B, and see what changes.'
+        )
+      );
+    }
+    setupBox.appendChild(tested);
+
+    const legend = el('ul', 'sb-grade-legend');
+    legend.setAttribute('aria-label', 'What the grades mean');
+    GRADE_LEGEND.forEach(([tone, label, meaning]) => {
+      const item = el('li', 'sb-grade-item');
+      const tag = el('span', 'sb-grade-tag', label);
+      tag.setAttribute('data-tone', tone);
+      item.appendChild(tag);
+      item.appendChild(el('span', 'sb-grade-meaning', meaning));
+      legend.appendChild(item);
+    });
+    setupBox.appendChild(legend);
+  }
+
   function renderRunCard(sc, runId, trace, comparison, opts) {
     const { isStale, pausedForPrediction, hiddenOnMobile } = opts;
     const card = el('article', 'sb-run-card');
@@ -416,7 +476,7 @@ function init() {
           'span',
           'sb-verdict-reason',
           isStale
-            ? 'Pending edits in Controls. Click Rerun Run B to update.'
+            ? 'You changed the settings. Press Run B to update this result.'
             : exp.summary
         )
       );
@@ -473,6 +533,8 @@ function init() {
     if (firstDiffBtn) {
       const canJump =
         state.revealed && state.view !== 'quick' && comparison.hasDifference;
+      // A single run has nothing to compare against, so hide the button in Guided view.
+      firstDiffBtn.hidden = state.view === 'quick';
       firstDiffBtn.disabled = !canJump;
       firstDiffBtn.textContent = canJump
         ? `First difference (${sc.checkpoints[comparison.firstDifferenceIndex].shortLabel})`
@@ -508,12 +570,14 @@ function init() {
       const actual = traceA.evaluation.verdict;
       const matched = state.prediction === actual;
       const fb = el('div', 'sb-predict-feedback');
-      fb.appendChild(
-        el('strong', '', matched ? 'Your prediction matched. ' : 'Different from your prediction. ')
-      );
+      const predictedLabel = PREDICTION_LABELS[state.prediction] || state.prediction;
+      const actualLabel = PREDICTION_LABELS[actual] || expA.verdictLabel;
+      fb.appendChild(el('strong', '', matched ? 'Good call. ' : 'Not quite. '));
       fb.appendChild(
         document.createTextNode(
-          `You predicted ${state.prediction.replace('_', ' ')}; Run A graded ${expA.verdictLabel}. Predictions are private and never affect scoring.`
+          matched
+            ? `You predicted ${predictedLabel}, and the result was ${actualLabel}.`
+            : `You predicted ${predictedLabel}, but the result was ${actualLabel}.`
         )
       );
       explainBox.appendChild(fb);
@@ -589,7 +653,7 @@ function init() {
         el(
           'span',
           'sb-explain-kicker',
-          `Comparison · Run A (${expA.verdictLabel}) vs. Run B (${expB.verdictLabel})`
+          `Run A: ${expA.verdictLabel} · Run B: ${expB.verdictLabel}`
         )
       );
       explainBox.appendChild(el('h3', 'sb-explain-title', comparison.summary));
@@ -865,9 +929,9 @@ function init() {
 
     const grid = el('div', 'sb-evidence-grid');
     const items = [
-      ['Measured record', 'pass', sc.evidenceClassification.measured],
-      ['Browser simulation', 'neutral', sc.evidenceClassification.simulated],
-      ['Hypothetical counterfactual', 'hold', sc.evidenceClassification.counterfactual],
+      ['Real, measured result', 'pass', sc.evidenceClassification.measured],
+      ['Simulated on this page', 'neutral', sc.evidenceClassification.simulated],
+      ['What-if scenarios', 'hold', sc.evidenceClassification.counterfactual],
     ];
     items.forEach(([title, tone, body]) => {
       const card = el('article', 'sb-evidence-card');
@@ -914,6 +978,7 @@ function init() {
     if (modeMeta) {
       modeMeta.textContent = `Source: Browser simulation · Scenario: ${sc.title} (rules v${sc.rulesVersion})`;
     }
+    renderSetup(sc, isQuick);
     if (bottomResearchLink) {
       bottomResearchLink.href = sc.researchUrl;
       bottomResearchLink.textContent = `${sc.researchLabel || 'How this check works'} ↗`;
@@ -947,12 +1012,17 @@ function init() {
       btn.setAttribute('aria-pressed', v === state.view ? 'true' : 'false');
     });
 
-    // Left controls rail (editing Run B)
+    // Left controls rail (editing Run B). Guided view shows a single run, so the
+    // Run B settings are hidden there; they only appear once there is a Run B to change.
     if (controlsRail) {
+      controlsRail.hidden = isQuick;
       controlsRail.setAttribute(
         'data-mobile-tab-active',
-        isQuick || state.mobileTab === 'controls' ? 'true' : 'false'
+        state.mobileTab === 'controls' ? 'true' : 'false'
       );
+    }
+    if (workspaceEl) {
+      workspaceEl.classList.toggle('sb-workspace-solo', isQuick);
     }
     renderDynamicControls(sc);
 
@@ -960,20 +1030,16 @@ function init() {
       pendingCallout.hidden = !pendingB;
     }
     if (runBtn) {
-      runBtn.textContent = pendingB
-        ? 'Rerun Run B with changes'
-        : isQuick
-          ? 'Run comparison (A vs. B)'
-          : 'Rerun Run B';
+      runBtn.textContent = pendingB ? 'Run B with these changes' : 'Run B';
     }
 
     // Stage header
     if (stageTitle) {
       stageTitle.textContent = isQuick
         ? pausedForPrediction
-          ? 'Run A · Make a prediction'
-          : 'Run A · Result'
-        : 'Compare runs';
+          ? 'Your turn: what will happen?'
+          : 'What happened'
+        : 'Run A vs. Run B';
     }
     if (stageSubtitle) {
       stageSubtitle.textContent = sc.stageSubtitle(state.configA, state.appliedB, isQuick);

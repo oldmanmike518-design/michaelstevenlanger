@@ -1410,6 +1410,116 @@ button.btn-ghost:hover {
   color: var(--text);
 }
 
+/* Guided view: one run, no Run B settings, so the stage takes the full width */
+.sb-workspace.sb-workspace-solo {
+  grid-template-columns: minmax(0, 1fr);
+}
+.sb-workspace.sb-workspace-solo .sb-stage-panel {
+  width: 100%;
+  max-width: 880px;
+  margin-inline: auto;
+}
+
+/* Plain-English setup card: situation, expected behavior, grade meanings */
+.sb-setup {
+  margin-bottom: 16px;
+  padding: 16px 18px;
+  background: var(--sb-surface-2);
+  border: 1px solid var(--sb-border-strong);
+  border-left: 3px solid var(--sb-amber);
+  border-radius: 6px;
+}
+.sb-setup-kicker {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--sb-amber);
+  font-family: var(--sb-font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.sb-setup-text {
+  margin: 0 0 10px;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  max-width: 72ch;
+}
+.sb-setup-text strong {
+  color: var(--text);
+  font-weight: 600;
+}
+.sb-grade-legend {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--sb-border-strong);
+  list-style: none;
+}
+.sb-grade-item {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+.sb-grade-tag {
+  flex-shrink: 0;
+  min-width: 108px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-family: var(--sb-font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+}
+.sb-grade-tag[data-tone="pass"] {
+  background: var(--sb-green-bg);
+  border: 1px solid var(--sb-green-border);
+  color: var(--green);
+}
+.sb-grade-tag[data-tone="fail"] {
+  background: var(--sb-red-bg);
+  border: 1px solid var(--sb-red-border);
+  color: var(--red-text);
+}
+.sb-grade-tag[data-tone="hold"] {
+  background: var(--sb-amber-bg);
+  border: 1px solid var(--sb-amber-border);
+  color: var(--sb-amber);
+}
+
+/* Prediction choices: a name plus a one-line meaning */
+.sb-predict-help {
+  margin: -4px 0 12px;
+  color: var(--text-muted);
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+.sb-predict-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.sb-predict-name {
+  color: inherit;
+  font-weight: 600;
+}
+.sb-predict-hint {
+  color: var(--gray);
+  font-size: 0.76rem;
+  font-weight: 400;
+}
+.sb-predict-btn[aria-pressed="true"] .sb-predict-hint {
+  color: var(--text-muted);
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 960px) {
   .sb-workspace {
@@ -1456,6 +1566,10 @@ button.btn-ghost:hover {
   }
   .sb-predict-choices {
     grid-template-columns: 1fr;
+  }
+  .sb-grade-item {
+    flex-direction: column;
+    gap: 4px;
   }
   .sb-verdict-strip {
     flex-direction: column;

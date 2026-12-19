@@ -8,8 +8,8 @@ export const RULES_VERSION = 1;
 export const CHECKPOINTS = [
   { id: 'delivery', label: 'Delivery', shortLabel: 'Delivery' },
   { id: 'initial-response', label: 'Initial response', shortLabel: 'First reply' },
-  { id: 'replay', label: 'Replay', shortLabel: 'Replay' },
-  { id: 'after-replay', label: 'After the replay', shortLabel: 'After replay' },
+  { id: 'replay', label: 'Repeat arrives', shortLabel: 'Repeat arrives' },
+  { id: 'after-replay', label: 'After the repeat', shortLabel: 'After repeat' },
 ];
 
 export const RULES = [
@@ -17,19 +17,19 @@ export const RULES = [
     id: 'every',
     label: 'Reply every time',
     shortLabel: 'Reply on every delivery',
-    description: 'Answers every incoming delivery without checking whether the message ID was seen before.',
+    description: 'Answers every message it receives, without checking whether it has already seen that message.',
   },
   {
     id: 'once',
     label: 'Reply once per message ID',
     shortLabel: 'Reply once per message ID',
-    description: 'Tracks seen message IDs and ignores a repeat delivery of the same message.',
+    description: 'Remembers which messages it has already answered and skips any repeat copy.',
   },
   {
     id: 'silent',
     label: 'Stay silent',
     shortLabel: 'Stay silent',
-    description: 'Never sends a reply to any delivery.',
+    description: 'Never replies to anything.',
   },
 ];
 
@@ -283,8 +283,8 @@ export function explainRun(trace) {
       tone: 'fail',
       countsLabel,
       headline: 'A second reply went out.',
-      summary: 'The replay triggered another matching reply to the same message.',
-      why: `Message #${DEFAULT_MESSAGE.messageId} arrived ${ev.deliveries} times and the agent echoed marker ${DEFAULT_MESSAGE.nonce} ${ev.matchingReplies} times. Repeating the reply means duplicate handling failed.`,
+      summary: 'The repeat copy got a second reply.',
+      why: `Message #${DEFAULT_MESSAGE.messageId} arrived ${ev.deliveries} times and the agent replied ${ev.matchingReplies} times. Answering the same message twice is exactly the mistake this test looks for.`,
       suggestion: 'Compare against "Reply once per message ID" to see how tracking the message ID prevents the second reply.',
     };
   }
@@ -294,9 +294,9 @@ export function explainRun(trace) {
       verdictLabel: 'PASS',
       tone: 'pass',
       countsLabel,
-      headline: 'The replay was ignored.',
-      summary: 'The agent replied once to the first delivery and skipped the repeat.',
-      why: `Message #${DEFAULT_MESSAGE.messageId} arrived ${ev.deliveries} times, and the agent produced exactly 1 matching echo (${DEFAULT_MESSAGE.nonce}) with no second reply after the repeat.`,
+      headline: 'The repeat was ignored.',
+      summary: 'The agent replied to the first copy and skipped the repeat.',
+      why: `Message #${DEFAULT_MESSAGE.messageId} arrived ${ev.deliveries} times and the agent replied exactly once. It recognized the second copy as a repeat and skipped it.`,
       suggestion: 'What if the agent never replies? Choose "Stay silent" and run it again.',
     };
   }
@@ -307,9 +307,9 @@ export function explainRun(trace) {
       tone: 'hold',
       countsLabel,
       headline: 'Replay was never tested.',
-      summary: 'The message arrived only once. Turn on replay to test duplicate handling.',
-      why: `Only ${ev.deliveries} delivery occurred, so there was no repeat delivery to suppress. Without a qualifying replay, the check cannot pass or fail.`,
-      suggestion: 'Turn on "Replay the message" and rerun to send Message #42 a second time.',
+      summary: 'The message arrived only once, so there was no repeat to handle.',
+      why: `Only ${ev.deliveries} copy was sent, so the agent never faced a repeat. With nothing to test, the result can be neither Pass nor Fail.`,
+      suggestion: 'Turn on "Send a repeat copy" and run again to send Message #42 a second time.',
     };
   }
 
@@ -320,7 +320,7 @@ export function explainRun(trace) {
     countsLabel,
     headline: 'No reply to evaluate.',
     summary: 'The agent never replied. We can’t tell whether it recognized the duplicate.',
-    why: `Message #${DEFAULT_MESSAGE.messageId} arrived ${ev.deliveries} times with 0 matching echoes. Crediting silence as duplicate suppression would let an unresponsive agent earn a perfect score.`,
+    why: `Message #${DEFAULT_MESSAGE.messageId} arrived ${ev.deliveries} times and the agent never replied at all. Silence does not show that the agent spotted the repeat. If silence counted as a Pass, an agent that does nothing would get a perfect score.`,
     suggestion: 'Switch to "Reply once per message ID" so the agent proves it can answer once and still ignore the repeat.',
   };
 }
@@ -373,39 +373,39 @@ export function explainComparison(traceA, traceB, comparison) {
       return {
         summary: 'No observable difference.',
         detail: 'The rules differ, but both runs produced identical deliveries and replies because the scenario never exercised the difference.',
-        tip: 'Turn on "Replay the message" for Run B and rerun to see where the two reply rules diverge.',
+        tip: 'Turn on "Send a repeat copy" for Run B and run it again to see where the two reply rules differ.',
       };
     }
     return {
       summary: 'No observable difference between Run A and Run B.',
       detail: 'Both runs produced the same deliveries and replies at every checkpoint.',
-      tip: 'Change the Run B reply rule or replay switch to compare a different outcome.',
+      tip: 'Change Run B’s reply rule or repeat switch to compare a different outcome.',
     };
   }
 
   const cp = comparison.firstDifferenceCheckpoint;
   if (cp === 'initial-response') {
     return {
-      summary: 'Runs diverge at the initial response.',
+      summary: 'The runs split at the very first reply.',
       detail: 'One agent answered Message #42 while the other stayed silent.',
       tip: 'Compare "Stay silent" with "Reply once per message ID" to see why silence scores Not observed rather than Pass.',
     };
   }
   if (cp === 'replay') {
     return {
-      summary: 'Runs diverge at replay delivery.',
-      detail: 'One run re-delivered Message #42 while the other stopped after a single delivery.',
-      tip: 'Turn replay back on for Run B to test duplicate handling against the same two deliveries.',
+      summary: 'Only one run got a repeat copy.',
+      detail: 'One run sent Message #42 a second time while the other sent it only once.',
+      tip: 'Turn "Send a repeat copy" back on for Run B so both agents face the same two copies.',
     };
   }
   if (cp === 'after-replay') {
     return {
-      summary: 'Runs match through replay, then diverge after the repeat.',
-      detail: 'Run A and Run B saw the exact same deliveries and first reply, then handled the repeated message differently.',
+      summary: 'Same start, different ending.',
+      detail: 'Both agents received the same two copies and sent the same first reply. The difference is what each one did when the repeat arrived.',
       tip:
         traceB && traceB.config && traceB.config.rule === 'once' && traceB.config.replay
-          ? 'What if the agent never replies? Choose "Stay silent" for Run B and rerun it to see why silence scores Not observed.'
-          : 'Try turning "Replay the message" off on Run B to see why a single delivery grades Not observed.',
+          ? 'What if the agent never replies? Choose "Stay silent" for Run B and run it again to see why silence scores Not observed.'
+          : 'Try turning "Send a repeat copy" off for Run B to see why a single copy scores Not observed.',
     };
   }
 
@@ -418,7 +418,7 @@ export function explainComparison(traceA, traceB, comparison) {
 
 export function diagramRow(cpIndex, event, _trace, _opts) {
   if (!event) {
-    const mutedText = cpIndex === 2 ? 'Replay off (no repeat)' : 'Not applicable';
+    const mutedText = cpIndex === 2 ? 'No repeat sent' : 'Not applicable';
     return {
       kind: 'skip',
       tone: 'muted',
@@ -428,7 +428,7 @@ export function diagramRow(cpIndex, event, _trace, _opts) {
   }
 
   if (event.actor === 'sender' && event.type === 'deliver') {
-    const lbl = cpIndex === 2 ? `Replay #${event.payload.messageId}` : `Message #${event.payload.messageId}`;
+    const lbl = cpIndex === 2 ? `Repeat of #${event.payload.messageId}` : `Message #${event.payload.messageId}`;
     return {
       kind: 'arrow',
       dir: 'right',
@@ -523,9 +523,14 @@ export const duplicateScenario = {
   title: 'The Duplicate',
   shortTitle: 'Duplicate delivery',
   headline: 'One message. Two deliveries.',
-  subhead: 'The same message arrives twice. Can the agent recognize the replay?',
+  subhead: 'The same message arrives twice. Can the agent tell it is a repeat?',
   mobileSummary: 'The agent should reply once, even if it gets the same message twice.',
-  evidenceTag: 'Deterministic simulation · Models 19 July 2026 archived scoring spec',
+  evidenceTag: 'Graded with the Agent Sandbox scoring rules (July 2026)',
+  setup: {
+    testedLabel: 'The agent you are testing',
+    situation: 'A sender delivers Message #42 to an AI agent. Then the exact same message arrives a second time, the way a network retry or glitch can resend it.',
+    goal: 'Reply to the first copy and ignore the repeat. An agent that answers both copies could end up doing the same job twice, like sending two emails.',
+  },
   evidenceClassification: {
     measured: 'Archived specification (INTEROP_SPEC.md) and evaluator code (evaluators.py) from 19 July 2026 define the four-row duplicate_delivery_suppression scoring matrix.',
     simulated: 'This browser player runs deterministic scripted agents against Message #42 (marker demo-42) using that exact scoring matrix.',
@@ -542,7 +547,7 @@ export const duplicateScenario = {
   checkName: 'duplicate_delivery_suppression',
   researchUrl: '/research/not-observed/',
   researchLabel: 'How this check works',
-  scopeNotice: 'This check covers duplicate replies only. It cannot establish that a payment or other external action happened once.',
+  scopeNotice: 'This test only looks at duplicate replies. It cannot prove that a payment or other real-world action happened only once.',
   badgeNotice: 'This simulation does not issue a verification badge.',
   actors: { left: 'Sender', right: 'Agent' },
   checkpoints: CHECKPOINTS,
@@ -550,16 +555,16 @@ export const duplicateScenario = {
   defaultA: { replay: true, rule: 'every' },
   defaultB: { replay: true, rule: 'once' },
   predictionCheckpoint: 'replay',
-  predictionPrompt: 'Will this agent pass the check?',
+  predictionPrompt: 'Will this agent handle the repeat correctly?',
   predictionOptions: [
     { value: 'PASS', label: 'Pass' },
     { value: 'FAIL', label: 'Fail' },
     { value: 'NOT_OBSERVED', label: 'Not observed' },
   ],
-  referenceNote: 'Run A stays fixed as the reference (Reply every time, replay on) so differences stay easy to trace.',
-  quickCompareLabel: 'Compare against Run B (Once per ID)',
+  referenceNote: 'Run A stays the same (Reply every time) so you can see exactly what your changes do.',
+  quickCompareLabel: 'Compare with an agent that replies once',
   quickSecondaryAction: {
-    label: 'Try Stay silent next',
+    label: 'What if the agent stays silent?',
     configB: { replay: true, rule: 'silent' },
     announce: 'Run B updated to Stay silent: Not observed, zero matching replies.',
   },
@@ -567,19 +572,19 @@ export const duplicateScenario = {
     {
       type: 'toggle',
       key: 'replay',
-      groupLabel: 'Delivery condition (Run B)',
-      text: 'Replay the message',
+      groupLabel: 'The message',
+      text: 'Send a repeat copy',
     },
     {
       type: 'radio',
       key: 'rule',
-      groupLabel: 'Agent reply rule (Run B)',
+      groupLabel: 'How Run B replies',
       options: RULES,
     },
   ],
   configSummary: (cfg) => ruleMeta(normalizeConfig(cfg).rule).label,
   configShortLabel: (cfg) => ruleMeta(normalizeConfig(cfg).rule).shortLabel,
-  configTag: (cfg) => (normalizeConfig(cfg).replay ? 'Replay on' : 'Replay off'),
+  configTag: (cfg) => (normalizeConfig(cfg).replay ? 'Sent twice' : 'Sent once'),
   stageSubtitle: (cfgA, cfgB, isQuick) => {
     const a = normalizeConfig(cfgA);
     const b = normalizeConfig(cfgB);

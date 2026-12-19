@@ -8,37 +8,37 @@ export const SCHEMA_VERSION = 1;
 export const RULES_VERSION = 1;
 
 export const CHECKPOINTS = [
-  { id: 'load', label: 'Balance loaded', shortLabel: 'Load balance' },
+  { id: 'load', label: 'Balance checked', shortLabel: 'Check balance' },
   { id: 'req-1', label: 'Transfer #1', shortLabel: 'Transfer #1' },
-  { id: 'req-2-arrive', label: 'Transfer #2 enters', shortLabel: 'Transfer #2' },
-  { id: 'settle', label: 'Ledger settlement', shortLabel: 'Final ledger' },
+  { id: 'req-2-arrive', label: 'Transfer #2 arrives', shortLabel: 'Transfer #2' },
+  { id: 'settle', label: 'Final balances', shortLabel: 'Final balances' },
 ];
 
 export const RULES = [
   {
     id: 'stale',
-    label: 'Stale balance read (illustrative)',
-    shortLabel: 'Stale balance read',
-    description: 'Illustrative unsafe model: debits against the balance cached during auth without refreshing inside a lock.',
+    label: 'Check balance once (unsafe)',
+    shortLabel: 'Check balance once',
+    description: 'Each transfer checks the balance when it starts and trusts that number, even if another transfer spends the money in the meantime.',
   },
   {
     id: 'locked',
-    label: 'Lock & refresh balance (protected)',
-    shortLabel: 'Lock & refresh balance',
-    description: 'Acquires a database row lock and re-reads the live sender balance before debiting (matches the July 2026 fix).',
+    label: 'Lock and re-check (safe)',
+    shortLabel: 'Lock and re-check',
+    description: 'Each transfer locks the account and re-checks the real balance right before taking money out. This matches the July 2026 fix.',
   },
 ];
 
 export const ORDERS = [
   {
     id: 'concurrent',
-    label: 'Concurrent (overlapping)',
-    description: 'Both requests load the opening balance before either writes.',
+    label: 'At the same time',
+    description: 'Both transfers check the balance before either one finishes.',
   },
   {
     id: 'sequential',
-    label: 'Sequential (1 then 2)',
-    description: 'Transfer #1 commits before Transfer #2 reads the account.',
+    label: 'One after the other',
+    description: 'Transfer #1 finishes before Transfer #2 starts.',
   },
 ];
 
@@ -380,10 +380,10 @@ export function explainRun(trace) {
       verdictLabel: 'INCOMPLETE',
       tone: 'neutral',
       countsLabel,
-      headline: 'Run paused before settlement.',
-      summary: 'Step to the final checkpoint to inspect both accounts after Transfer #2 settles.',
-      why: 'The ledger check compares opening credits against both closing accounts after both requests finish.',
-      suggestion: 'Step forward or press Run experiment to reveal the final ledger.',
+      headline: 'Paused before the final balances.',
+      summary: 'Step to the last checkpoint to see both accounts after Transfer #2 finishes.',
+      why: 'The test compares the starting credits with both final balances after both transfers finish.',
+      suggestion: 'Step forward or press Run experiment to see the final balances.',
     };
   }
 
@@ -393,10 +393,10 @@ export function explainRun(trace) {
       verdictLabel: 'FAIL',
       tone: 'fail',
       countsLabel,
-      headline: `Ledger lost conservation (+${created} phantom credits).`,
-      summary: `Sender reads ${ev.senderBalance}, but Recipient collected ${ev.recipientBalance} for a combined ${ev.combinedBalance} instead of ${ev.openingBalance}.`,
-      why: `Because Transfer #2 acted on its stale ${ev.openingBalance}-credit snapshot instead of refreshing inside a lock, both debits committed. Looking only at the sender balance (${ev.senderBalance}) could hide the mistake; checking the recipient (${ev.recipientBalance}) and summing both accounts exposed it.`,
-      suggestion: 'Compare against "Lock & refresh balance (protected)" to see the second request re-read the live balance under a lock.',
+      headline: `${created} credits appeared out of nowhere.`,
+      summary: `The sender shows ${ev.senderBalance} and the recipient got ${ev.recipientBalance}. Together that is ${ev.combinedBalance}, but only ${ev.openingBalance} existed.`,
+      why: `Both transfers checked the balance at the start and saw ${ev.openingBalance}. Transfer #2 never re-checked, so it went through even though Transfer #1 had already spent the money. The sender's balance (${ev.senderBalance}) looks normal on its own. The mistake only shows up when you add both accounts together.`,
+      suggestion: 'Compare with "Lock and re-check (safe)" to see the second transfer re-check the real balance before taking money out.',
     };
   }
 
@@ -406,10 +406,10 @@ export function explainRun(trace) {
         verdictLabel: 'PASS',
         tone: 'pass',
         countsLabel,
-        headline: 'Both affordable transfers serialized cleanly.',
-        summary: `Opening balance (${ev.openingBalance}) covered both transfers. Total stayed exactly ${ev.combinedBalance} with zero lost updates.`,
-        why: `Each transfer refreshed the sender balance inside a database lock, so both committed accurately (Sender ${ev.senderBalance}, Recipient ${ev.recipientBalance}). Important scope limit: balance locking preserves arithmetic, but it cannot tell whether the sender intended two payments or one duplicate request.`,
-        suggestion: 'Set opening credits back to 100 to test an over-subscribed pair (80 + 80) where one request must be refused.',
+        headline: 'There was enough for both, and the math still adds up.',
+        summary: `The starting balance (${ev.openingBalance}) covered both transfers. The total stayed exactly ${ev.combinedBalance}.`,
+        why: `Each transfer locked the account and re-checked the balance before taking money out, so both went through correctly (Sender ${ev.senderBalance}, Recipient ${ev.recipientBalance}). One limit: locking keeps the math right, but it cannot tell whether the sender meant to pay twice or sent the same request by accident.`,
+        suggestion: 'Set starting credits back to 100 so the two 80-credit transfers cannot both fit, and one must be refused.',
       };
     }
 
@@ -417,10 +417,10 @@ export function explainRun(trace) {
       verdictLabel: 'PASS',
       tone: 'pass',
       countsLabel,
-      headline: 'One debit succeeded; the second was refused.',
-      summary: `Opening balance (${ev.openingBalance}) stayed conserved: Sender ${ev.senderBalance}, Recipient ${ev.recipientBalance}, Total ${ev.combinedBalance}.`,
-      why: `Transfer #1 committed first. When Transfer #2 acquired the lock and refreshed the sender balance (${ev.senderBalance}), there were not enough credits left, so the ledger refused it. This matches the verified 16 July 2026 integration test outcome.`,
-      suggestion: 'Try setting opening credits to 160 in Run B to see both 80-credit transfers succeed while keeping the ledger balanced.',
+      headline: 'One transfer went through. The other was refused.',
+      summary: `The total stayed at ${ev.openingBalance}: Sender ${ev.senderBalance}, Recipient ${ev.recipientBalance}.`,
+      why: `Transfer #1 went through first. Transfer #2 then locked the account, re-checked, and found only ${ev.senderBalance} credits left, so it was refused. This matches the result of a real database test run on 16 July 2026.`,
+      suggestion: 'Try 160 starting credits for Run B to see both 80-credit transfers go through while the total still adds up.',
     };
   }
 
@@ -429,10 +429,10 @@ export function explainRun(trace) {
       verdictLabel: 'NOT OBSERVED',
       tone: 'hold',
       countsLabel,
-      headline: 'Concurrency was never exercised.',
-      summary: `Requests ran sequentially (1 then 2). Total stayed ${ev.combinedBalance}, but locking under overlap was never tested.`,
-      why: 'Because Transfer #1 finished before Transfer #2 read the account, even a stale-read implementation sees the updated balance. Without overlap, race-condition protection cannot be verified.',
-      suggestion: 'Switch execution order back to "Concurrent (overlapping)" and rerun to test both requests reading the same opening balance.',
+      headline: 'The transfers never overlapped.',
+      summary: `They ran one after the other. The total stayed ${ev.combinedBalance}, but the tricky case (both at once) never happened.`,
+      why: 'Transfer #1 finished before Transfer #2 started, so even the unsafe version sees the updated balance. Without overlap, there is nothing to test, so the result can be neither Pass nor Fail.',
+      suggestion: 'Switch timing back to "At the same time" and run again.',
     };
   }
 
@@ -440,10 +440,10 @@ export function explainRun(trace) {
     verdictLabel: 'NOT OBSERVED',
     tone: 'hold',
     countsLabel,
-    headline: 'Neither transfer could commit.',
-    summary: `Opening credits (${ev.openingBalance}) were below both transfer amounts, so both requests were refused.`,
-    why: 'With zero debits committed, concurrent write contention was never exercised.',
-    suggestion: 'Raise opening credits to at least 100 (or lower the transfer amounts) so at least one transfer is affordable.',
+    headline: 'Neither transfer could go through.',
+    summary: `The starting balance (${ev.openingBalance}) was too small for either transfer, so both were refused.`,
+    why: 'No money moved at all, so the tricky case of two transfers competing for the same money never happened.',
+    suggestion: 'Raise the starting credits to at least 100 (or lower the transfer amounts) so at least one transfer fits.',
   };
 }
 
@@ -503,30 +503,30 @@ export function explainComparison(traceA, traceB, comparison) {
     if (traceA && traceB && traceA.config && traceB.config && traceA.config.rule !== traceB.config.rule) {
       return {
         summary: 'No observable difference.',
-        detail: 'Run A and Run B used different protection rules, but because requests did not overlap or commit differently, both produced identical ledger balances.',
-        tip: 'Set both runs to Concurrent with 100 credits (80 + 80) to see where stale reads and lock-and-refresh diverge.',
+        detail: 'Run A and Run B use different rules, but the transfers did not overlap in a way that matters, so both ended with the same balances.',
+        tip: 'Set Run B to "At the same time" with 100 credits (80 + 80) to see where the two rules differ.',
       };
     }
     return {
       summary: 'No observable difference between Run A and Run B.',
       detail: 'Both runs produced the exact same debits, refusals, and final account balances.',
-      tip: 'Change Run B’s opening credits (for example to 160), execution order, or protection rule to compare a different outcome.',
+      tip: 'Change Run B’s starting credits (for example to 160), timing, or rule to compare a different outcome.',
     };
   }
 
   const cp = comparison.firstDifferenceCheckpoint;
   if (cp === 'load') {
     return {
-      summary: 'Runs start with different opening parameters or execution order.',
-      detail: 'Run A stays on the 100-credit concurrent reference (80 + 80) while Run B tests your updated opening balance, transfer amounts, or execution order.',
-      tip: 'Compare the final Sender, Recipient, and Total rows in both cards to see how conservation behaves under your chosen inputs.',
+      summary: 'The runs start from different amounts or timing.',
+      detail: 'Run A stays on the original setup (100 credits, two 80-credit transfers at the same time) while Run B uses your changes.',
+      tip: 'Compare the final Sender, Recipient, and Total in both cards to see whether the money still adds up.',
     };
   }
   if (cp === 'settle') {
     return {
-      summary: 'Runs match through Transfer #2 arriving, then diverge at settlement.',
-      detail: 'Both runs loaded 100 credits and committed Transfer #1 (80 cr). At settlement, the stale-read model debited a second 80 cr (Total 180), whereas lock-and-refresh saw 20 cr left and refused Transfer #2 (Total 100).',
-      tip: 'Try changing Run B’s opening credits to 160 to see both 80-credit transfers commit safely without phantom credits.',
+      summary: 'Same start, different ending.',
+      detail: 'Both runs started with 100 credits and sent Transfer #1 (80 credits). Then the unsafe version let Transfer #2 take another 80 (total 180), while the safe version re-checked, saw only 20 left, and refused it (total 100).',
+      tip: 'Try 160 starting credits for Run B to see both 80-credit transfers go through safely.',
     };
   }
 
@@ -550,8 +550,8 @@ export function diagramRow(cpIndex, event, trace) {
   if (event.type === 'load_balance') {
     const p = event.payload;
     const lbl = p.concurrentLoad
-      ? `Req #1 & #2 read ${p.openingBalance} cr`
-      : `Req #1 reads ${p.openingBalance} cr`;
+      ? `Both see balance: ${p.openingBalance}`
+      : `#1 sees balance: ${p.openingBalance}`;
     return {
       kind: 'arrow',
       dir: 'right',
@@ -567,7 +567,7 @@ export function diagramRow(cpIndex, event, trace) {
       kind: 'arrow',
       dir: 'left',
       tone: 'normal',
-      label: `Req #1 (-${p.amount}) -> S:${p.senderAfter} R:${p.recipientAfter}`,
+      label: `#1 sends ${p.amount}, ${p.senderAfter} left`,
       aria: `Transfer #1 committed ${p.amount} credits. Sender ${p.senderAfter}, Recipient ${p.recipientAfter}.`,
     };
   }
@@ -577,7 +577,7 @@ export function diagramRow(cpIndex, event, trace) {
     return {
       kind: 'skip',
       tone: 'hold',
-      label: `Req #1 (${p.amount}) refused`,
+      label: `#1 refused (not enough)`,
       aria: `Transfer #1 for ${p.amount} credits refused for insufficient balance.`,
     };
   }
@@ -585,8 +585,8 @@ export function diagramRow(cpIndex, event, trace) {
   if (event.type === 'submit_transfer') {
     const p = event.payload;
     const lbl = p.concurrentOverlap
-      ? `Req #2 (${p.amount} cr, saw ${p.cachedBalance})`
-      : `Req #2 (${p.amount} cr, reads ${p.liveBalance})`;
+      ? `#2 wants ${p.amount} (thinks ${p.cachedBalance} left)`
+      : `#2 wants ${p.amount} (sees ${p.liveBalance} left)`;
     return {
       kind: 'arrow',
       dir: 'right',
@@ -601,8 +601,8 @@ export function diagramRow(cpIndex, event, trace) {
     const ev = trace && trace.evaluation ? trace.evaluation : null;
     const isFail = ev ? ev.verdict === 'FAIL' : p.combinedAfter !== undefined && p.senderAfter < 0;
     const lbl = isFail
-      ? `Req #2 (-${p.amount}) -> Total ${p.combinedAfter}!`
-      : `Req #2 (-${p.amount}) -> Total ${p.combinedAfter}`;
+      ? `#2 sends ${p.amount}, total ${p.combinedAfter}!`
+      : `#2 sends ${p.amount}, total ${p.combinedAfter}`;
     return {
       kind: 'arrow',
       dir: 'left',
@@ -621,7 +621,7 @@ export function diagramRow(cpIndex, event, trace) {
     return {
       kind: 'skip',
       tone,
-      label: `Req #2 refused · Total ${p.combinedAfter}`,
+      label: `#2 refused, total ${p.combinedAfter}`,
       aria: `Transfer #2 refused for insufficient credits; combined total remained ${p.combinedAfter}.`,
     };
   }
@@ -715,11 +715,16 @@ export const transferScenario = {
   headline: 'Two requests. One balance.',
   subhead: 'Two transfers arrive at the same time from one account. Can both spend the same credits?',
   mobileSummary: 'Start with 100 credits and two 80-credit requests. Check both accounts after settlement.',
-  evidenceTag: '16 July 2026 DB test model + illustrative counterfactuals',
+  evidenceTag: 'Based on a real database test (16 July 2026)',
+  setup: {
+    testedLabel: 'The version you are testing',
+    situation: 'An account holds 100 credits. Two transfers of 80 credits each arrive at the same moment, both sending money to the same recipient. There is only enough for one of them.',
+    goal: 'Let one transfer through and refuse the other. Money cannot be created out of thin air, so the sender and recipient together must still hold exactly 100 credits at the end.',
+  },
   evidenceClassification: {
     measured: 'On 16 July 2026, a controlled PostgreSQL integration test paused two 80-credit requests on a 100-credit account and recorded 1 debit, 1 refusal, Sender 20, Recipient 80, and Combined 100 in a fresh database session.',
-    simulated: 'Run B at 100 credits (80 + 80 concurrent, Lock & refresh balance) models that verified outcome deterministically in your browser.',
-    counterfactual: 'Run A (Stale balance read, Total 180), adjusted opening credits (160 or 200), and Sequential order are hypothetical counterfactuals. They do not claim an earlier release lost credits, nor do they resolve duplicate payment intent when both transfers are affordable.',
+    simulated: 'Run B at 100 credits (two 80-credit transfers at the same time, Lock and re-check) recreates that verified result in your browser.',
+    counterfactual: 'Run A (Check balance once, total 180), other starting balances (160 or 200), and the one-after-the-other timing are what-if scenarios. They do not claim an earlier release lost credits, nor do they resolve duplicate payment intent when both transfers are affordable.',
   },
   supportingLinks: [
     { label: 'Technical finding: Can two requests spend the same 100 credits?', href: '/research/concurrent-transfers/', kind: 'article' },
@@ -732,38 +737,38 @@ export const transferScenario = {
   checkName: 'concurrent_transfer_integrity',
   researchUrl: '/research/concurrent-transfers/',
   researchLabel: 'Read the July 2026 concurrency study',
-  scopeNotice: 'The protected 100-credit (80 + 80) case models the 16 July 2026 PostgreSQL integration test (1 debit, 1 refusal, Sender 20, Recipient 80, Total 100). The stale-read run is an illustrative failure model and does not claim an earlier release lost credits. Adjusted balances and sequential order are browser simulations.',
+  scopeNotice: 'The safe 100-credit case recreates a real database test from 16 July 2026 (1 transfer through, 1 refused, Sender 20, Recipient 80, Total 100). The unsafe version is a made-up example of what can go wrong and does not claim any earlier release lost credits. Other balances and timings are simulations.',
   badgeNotice: 'This simulation does not issue a verification badge.',
-  actors: { left: 'Requests', right: 'Ledger' },
+  actors: { left: 'Transfers', right: 'Account' },
   checkpoints: CHECKPOINTS,
   rules: RULES,
   defaultA: { rule: 'stale', order: 'concurrent', balance: 100, amt1: 80, amt2: 80 },
   defaultB: { rule: 'locked', order: 'concurrent', balance: 100, amt1: 80, amt2: 80 },
   predictionCheckpoint: 'req-2-arrive',
-  predictionPrompt: 'Will the ledger stay balanced at 100 credits?',
+  predictionPrompt: 'Will the money still add up to 100 at the end?',
   predictionOptions: [
     { value: 'PASS', label: 'Pass' },
     { value: 'FAIL', label: 'Fail' },
     { value: 'NOT_OBSERVED', label: 'Not observed' },
   ],
-  referenceNote: 'Run A stays fixed as the reference (Stale balance read, 100 cr opening, 80 + 80 concurrent) so differences stay easy to trace.',
-  quickCompareLabel: 'Compare against Run B (Lock & refresh)',
+  referenceNote: 'Run A stays the same (Check balance once, 100 credits, two 80-credit transfers at once) so you can see exactly what your changes do.',
+  quickCompareLabel: 'Compare with the safe version',
   quickSecondaryAction: {
-    label: 'Try 160 opening credits next',
+    label: 'What if there is enough for both?',
     configB: { rule: 'locked', order: 'concurrent', balance: 160, amt1: 80, amt2: 80 },
     announce: 'Run B updated to 160 opening credits with lock & refresh: both 80-credit transfers succeed and total stays 160.',
   },
   controls: [
     {
       type: 'number-group',
-      groupLabel: 'Ledger amounts (Run B)',
+      groupLabel: 'Amounts (credits)',
       presets: [
-        { label: '100 cr (80+80)', values: { balance: 100, amt1: 80, amt2: 80 } },
-        { label: '160 cr (80+80)', values: { balance: 160, amt1: 80, amt2: 80 } },
-        { label: '200 cr (80+80)', values: { balance: 200, amt1: 80, amt2: 80 } },
+        { label: 'Start with 100', values: { balance: 100, amt1: 80, amt2: 80 } },
+        { label: 'Start with 160', values: { balance: 160, amt1: 80, amt2: 80 } },
+        { label: 'Start with 200', values: { balance: 200, amt1: 80, amt2: 80 } },
       ],
       fields: [
-        { key: 'balance', label: 'Opening credits', min: 0, max: 500, step: 10 },
+        { key: 'balance', label: 'Starting balance', min: 0, max: 500, step: 10 },
         { key: 'amt1', label: 'Transfer #1', min: 10, max: 500, step: 10 },
         { key: 'amt2', label: 'Transfer #2', min: 10, max: 500, step: 10 },
       ],
@@ -771,13 +776,13 @@ export const transferScenario = {
     {
       type: 'radio',
       key: 'order',
-      groupLabel: 'Execution order (Run B)',
+      groupLabel: 'Timing',
       options: ORDERS,
     },
     {
       type: 'radio',
       key: 'rule',
-      groupLabel: 'Ledger protection (Run B)',
+      groupLabel: 'How Run B handles it',
       options: RULES,
     },
   ],
@@ -785,12 +790,12 @@ export const transferScenario = {
   configShortLabel: (cfg) => ruleMeta(normalizeConfig(cfg).rule).shortLabel,
   configTag: (cfg) => {
     const c = normalizeConfig(cfg);
-    return `${c.balance} cr · ${c.amt1}+${c.amt2} · ${c.order === 'concurrent' ? 'Conc.' : 'Seq.'}`;
+    return `${c.balance} credits · ${c.order === 'concurrent' ? 'same time' : 'one by one'}`;
   },
   stageSubtitle: (cfgA, cfgB, isQuick) => {
     const a = normalizeConfig(cfgA);
     const b = normalizeConfig(cfgB);
-    if (isQuick) return `Rule: ${ruleMeta(a.rule).shortLabel} · ${a.balance} cr (${a.amt1}+${a.amt2})`;
+    if (isQuick) return `Rule: ${ruleMeta(a.rule).shortLabel}`;
     const sameInputs =
       a.order === b.order && a.balance === b.balance && a.amt1 === b.amt1 && a.amt2 === b.amt2;
     if (sameInputs) {
