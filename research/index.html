@@ -13,14 +13,14 @@
   <meta property="og:image" content="https://mikeslanger.com/assets/images/og.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Michael Steven Langer. Sales Professional · AI Builder · GTM Innovator." />
+  <meta property="og:image:alt" content="Michael Steven Langer. Sales · AI Tools · Independent Research." />
   <meta property="og:url" content="https://mikeslanger.com/research/" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Research | Michael Steven Langer" />
   <meta name="twitter:description" content="Independent AI evaluation research by Michael Steven Langer: experimental software, ten published articles with downloadable PDFs, archived evidence, and methods anyone can verify." />
   <meta name="twitter:image" content="https://mikeslanger.com/assets/images/og.jpg" />
-  <meta name="twitter:image:alt" content="Michael Steven Langer. Sales Professional · AI Builder · GTM Innovator." />
+  <meta name="twitter:image:alt" content="Michael Steven Langer. Sales · AI Tools · Independent Research." />
   <meta name="theme-color" content="#080808" />
   <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml" />
   <link rel="preload" href="/assets/fonts/bebas-neue-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
@@ -51,9 +51,9 @@
       <h1 class="page-title research-hub-title">Independent AI Evaluation Research</h1>
       <div class="divider"></div>
       <div class="hub-intro">
-        <p>When ChatGPT launched in November 2022, I was teaching in Egypt, where official access wasn’t available until November 2023. In early 2023, I found a Telegram bot and put generative AI to work on lesson planning and student reports months before local sign-ups opened.</p>
-        <p>By 2025, I was designing AI-assisted workflows, building custom tools, and comparing different models side by side. I’m not an academic. What began as a hobby turned into teaching myself how to design controlled experiments, check whether a failure repeats, and compare my observations with published research.</p>
-        <p>Today I build experimental software, stress-test how AI models and agents behave, and publish the methods, code, and results here so other people can inspect or challenge them.</p>
+        <p>My path into independent AI evaluation grew out of hands-on work: early experimentation with generative AI while teaching in Egypt in early 2023, followed by building custom business tools, interactive games, and evaluation software.</p>
+        <p>My research methods are self-taught. I design controlled experiments, stress-test how AI models and autonomous agents handle real failure modes, and compare my observations with questions investigated by academic and industry researchers.</p>
+        <p>Every entry below documents its methods, boundaries, and archived evidence so other people can examine the work, reproduce it, or challenge the conclusions.</p>
       </div>
       <p class="hub-since">Exploring applied AI since 2023 &nbsp;·&nbsp; <a class="text-link" href="/sandbox/">Interactive sandbox (3 experiments)</a> &nbsp;·&nbsp; <a class="text-link" href="#archive">Research archive</a> &nbsp;·&nbsp; <a class="text-link" href="#history">Selected milestones</a> &nbsp;·&nbsp; <a class="text-link" href="/education/#educator-research">Teaching and rubrics context</a></p>
     </header>
@@ -367,7 +367,7 @@
                 <strong class="history-title">Early adoption in education</strong>
                 <span class="discipline-tag">Personal history</span>
               </div>
-              <p>While teaching in Egypt after ChatGPT launched in November 2022, used a Telegram bot to bring generative AI into lesson planning and student reports months before official local access opened in November 2023.</p>
+              <p>While teaching in Egypt after ChatGPT’s November 2022 launch, began experimenting with generative AI through a Telegram bot for lesson planning and classroom preparation before official access opened in Egypt in November 2023.</p>
               <div class="history-links">
                 <a class="project-link" href="/education/#educator-research">Teaching and rubrics context</a>
               </div>
@@ -378,10 +378,10 @@
             <time class="history-date" datetime="2025">2025</time>
             <div class="history-body">
               <div class="history-subhead">
-                <strong class="history-title">Workflows, custom tools, and multi-model testing</strong>
+                <strong class="history-title">Workflows, software development, and multi-model testing</strong>
                 <span class="discipline-tag">Personal history</span>
               </div>
-              <p>Expanded into AI-assisted sales workflows, custom business tools, and cross-model experimentation, growing more focused on repeatability and how to test AI behavior systematically.</p>
+              <p>Expanded into AI-assisted sales workflows, self-taught software development, and cross-model experimentation, developing a structured focus on repeatability and evaluation.</p>
               <div class="history-links">
                 <a class="project-link" href="/work/">Selected software projects</a>
               </div>
@@ -507,13 +507,13 @@
         </div>
 
         <div class="literature-box" id="published-context" aria-labelledby="literature-title">
-          <h3 id="literature-title">How these notes connect to published research</h3>
-          <p class="literature-lede">I’m self-taught and not an academic. None of the notes here claim scientific priority or equivalence to peer-reviewed studies. Where a small test I ran touches a problem established researchers have studied more rigorously, I track those papers to check my assumptions:</p>
+          <h3 id="literature-title">Where these notes connect to published research</h3>
+          <p class="literature-lede">My research methods are self-taught, and these notes are independent engineering reports rather than peer-reviewed papers. They do not claim academic equivalence or scientific priority. Comparing independent findings with established literature helps separate related observations, scripted demonstrations, and independently reproduced behavior:</p>
           <ul class="literature-list">
-            <li><strong>Grading heuristics vs. model judges:</strong> <a class="text-link" href="/research/grant-check/">Grant Check</a> examines a brittle regex grader alongside an LLM judge, touching questions explored more broadly in Zheng et al. (2023), <a class="text-link" href="https://arxiv.org/abs/2306.05685" target="_blank" rel="noopener noreferrer"><em>Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena</em><span class="sr-only"> (opens in a new tab)</span></a> (NeurIPS 2023).</li>
-            <li><strong>Pass rates and unobserved behavior:</strong> <a class="text-link" href="/research/not-observed/">The trouble with a quiet agent</a> separates <code>Not observed</code> from <code>Pass</code>, echoing broader evaluation concerns raised in Kapoor et al. (2024), <a class="text-link" href="https://arxiv.org/abs/2407.01502" target="_blank" rel="noopener noreferrer"><em>AI Agents That Matter</em><span class="sr-only"> (opens in a new tab)</span></a>.</li>
-            <li><strong>Data vs. instruction boundaries:</strong> Agent Sandbox’s <code>edge_payload_recovery</code> check and the illustrative <a class="text-link" href="/sandbox/#scenario=conflict&amp;view=compare">Conflicting Instruction</a> browser simulation draw on the trust-boundary problem formalized in Greshake et al. (2023, <a class="text-link" href="https://arxiv.org/abs/2302.12173" target="_blank" rel="noopener noreferrer">arXiv:2302.12173<span class="sr-only"> (opens in a new tab)</span></a>) and Wallace et al. (2024), <a class="text-link" href="https://arxiv.org/abs/2404.13208" target="_blank" rel="noopener noreferrer"><em>The Instruction Hierarchy</em><span class="sr-only"> (opens in a new tab)</span></a>.</li>
-            <li><strong>Tail latency under HTTP 200 success:</strong> <a class="text-link" href="/research/latency-under-load/">Thirteen thousand successful requests</a> observes a well-known systems behavior documented in Dean and Barroso (2013), <a class="text-link" href="https://research.google/pubs/the-tail-at-scale/" target="_blank" rel="noopener noreferrer"><em>The Tail at Scale</em><span class="sr-only"> (opens in a new tab)</span></a> (<em>Communications of the ACM</em>).</li>
+            <li><strong>Related observation (measured deterministic audit):</strong> <a class="text-link" href="/research/grant-check/">Grant Check</a> examines a brittle keyword pre-screen alongside an LLM judge across 12 controlled edits and a 116-item benchmark comparison, intersecting with automated-judging tradeoffs analyzed more broadly in Zheng et al. (2023), <a class="text-link" href="https://arxiv.org/abs/2306.05685" target="_blank" rel="noopener noreferrer"><em>Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena</em><span class="sr-only"> (opens in a new tab)</span></a> (NeurIPS 2023).</li>
+            <li><strong>Related methodological observation (specification analysis):</strong> <a class="text-link" href="/research/not-observed/">The trouble with a quiet agent</a> separates <code>Not observed</code> from <code>Pass</code> so non-responsive agents cannot inflate pass rates, echoing broader agent-benchmark rigor concerns documented in Kapoor et al. (2024), <a class="text-link" href="https://arxiv.org/abs/2407.01502" target="_blank" rel="noopener noreferrer"><em>AI Agents That Matter</em><span class="sr-only"> (opens in a new tab)</span></a>.</li>
+            <li><strong>Scripted demonstration and specification check (not an empirical LLM benchmark):</strong> Agent Sandbox’s <code>edge_payload_recovery</code> check and the browser-based <a class="text-link" href="/sandbox/#scenario=conflict&amp;view=compare">Conflicting Instruction</a> demonstration illustrate the separation of trusted instructions from untrusted external text, the security boundary formalized in Greshake et al. (2023, <a class="text-link" href="https://arxiv.org/abs/2302.12173" target="_blank" rel="noopener noreferrer">arXiv:2302.12173<span class="sr-only"> (opens in a new tab)</span></a>) and Wallace et al. (2024), <a class="text-link" href="https://arxiv.org/abs/2404.13208" target="_blank" rel="noopener noreferrer"><em>The Instruction Hierarchy</em><span class="sr-only"> (opens in a new tab)</span></a>.</li>
+            <li><strong>Independently reproduced systems behavior (local staging measurement):</strong> <a class="text-link" href="/research/latency-under-load/">Thirteen thousand successful requests</a> measures a 6.2x jump in 99th-percentile latency alongside 100% HTTP 200 responses, reproducing a well-known distributed-systems pattern examined in Dean and Barroso (2013), <a class="text-link" href="https://research.google/pubs/the-tail-at-scale/" target="_blank" rel="noopener noreferrer"><em>The Tail at Scale</em><span class="sr-only"> (opens in a new tab)</span></a> (<em>Communications of the ACM</em>).</li>
           </ul>
         </div>
       </div>

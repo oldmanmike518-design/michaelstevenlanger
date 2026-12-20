@@ -1,6 +1,6 @@
 # mikeslanger.com
 
-Source for the personal site of Michael Steven Langer: sales development at Swivl, software and game builder, former educator, and self-taught independent AI researcher based in Alexandria, Egypt. Plain static HTML, CSS, and vanilla JavaScript with no framework, no build step, and no package manager.
+Source for the personal site of Michael Steven Langer (Sales · AI Tools · Independent Research): sales development at Swivl, former classroom teacher, self-taught software builder, and independent AI researcher based in Alexandria, Egypt. Plain static HTML, CSS, and vanilla JavaScript with no framework, no build step, and no package manager.
 
 Live site: https://mikeslanger.com/
 

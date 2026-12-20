@@ -441,11 +441,26 @@ ul { list-style: none; }
 
 /* CONTACT */
 .contact-note {
-  max-width: 46ch;
-  margin: 0 auto 40px;
+  max-width: 54ch;
+  margin: 0 auto 20px;
   color: var(--text-muted);
   font-size: 1.05rem;
   line-height: 1.8;
+}
+.contact-note + .contact-note {
+  margin-bottom: 36px;
+}
+.contact-logistics {
+  max-width: 56ch;
+  margin: 44px auto 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-subtle);
+  color: var(--gray);
+  font-size: 0.88rem;
+  line-height: 1.7;
+}
+.contact-logistics p + p {
+  margin-top: 6px;
 }
 .contact-email {
   display: inline-block;
