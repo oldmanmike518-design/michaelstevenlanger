@@ -5,11 +5,11 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Research | Michael Steven Langer</title>
-  <meta name="description" content="Independent AI evaluation research and selected experimental software by Michael Steven Langer. Exploring applied AI since 2023, with ten articles across Research studies, Technical findings, and Design retrospectives." />
+  <meta name="description" content="Independent AI evaluation research by Michael Steven Langer. Self-taught experimental work testing AI models and agents, comparing findings with published research, and sharing ten public articles with downloadable PDFs." />
   <link rel="canonical" href="https://mikeslanger.com/research/" />
   <meta property="og:site_name" content="Michael Steven Langer" />
   <meta property="og:title" content="Research | Michael Steven Langer" />
-  <meta property="og:description" content="Exploring applied AI since 2023: experimental software, ten articles across Research studies, Technical findings, and Design retrospectives, with downloadable PDFs and archived evidence." />
+  <meta property="og:description" content="Independent AI evaluation research by Michael Steven Langer: experimental software, ten published articles with downloadable PDFs, archived evidence, and methods anyone can verify." />
   <meta property="og:image" content="https://mikeslanger.com/assets/images/og.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -18,7 +18,7 @@
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Research | Michael Steven Langer" />
-  <meta name="twitter:description" content="Exploring applied AI since 2023: experimental software, ten articles across Research studies, Technical findings, and Design retrospectives, with downloadable PDFs and archived evidence." />
+  <meta name="twitter:description" content="Independent AI evaluation research by Michael Steven Langer: experimental software, ten published articles with downloadable PDFs, archived evidence, and methods anyone can verify." />
   <meta name="twitter:image" content="https://mikeslanger.com/assets/images/og.jpg" />
   <meta name="twitter:image:alt" content="Michael Steven Langer. Sales Professional · AI Builder · GTM Innovator." />
   <meta name="theme-color" content="#080808" />
@@ -51,9 +51,9 @@
       <h1 class="page-title research-hub-title">Independent AI Evaluation Research</h1>
       <div class="divider"></div>
       <div class="hub-intro">
-        <p>My first experience with generative AI came in 2023 while I was teaching in Egypt. ChatGPT wasn’t officially available here yet, so I accessed it through Telegram bots to help write student reports and prepare lesson plans.</p>
-        <p>By 2025, I was spending considerably more time experimenting with AI, developing structured prompts and beginning to build tools of my own. I became increasingly interested in understanding why these systems behave the way they do, where they fail and how their performance can be measured.</p>
-        <p>Today, I build experimental software, investigate AI behavior and document findings from the systems I develop.</p>
+        <p>When ChatGPT launched in November 2022, I was teaching in Egypt, where official access wasn’t available until November 2023. In early 2023, I found a Telegram bot and put generative AI to work on lesson planning and student reports months before local sign-ups opened.</p>
+        <p>By 2025, I was designing AI-assisted workflows, building custom tools, and comparing different models side by side. I’m not an academic. What began as a hobby turned into teaching myself how to design controlled experiments, check whether a failure repeats, and compare my observations with published research.</p>
+        <p>Today I build experimental software, stress-test how AI models and agents behave, and publish the methods, code, and results here so other people can inspect or challenge them.</p>
       </div>
       <p class="hub-since">Exploring applied AI since 2023 &nbsp;·&nbsp; <a class="text-link" href="/sandbox/">Interactive sandbox (3 experiments)</a> &nbsp;·&nbsp; <a class="text-link" href="#archive">Research archive</a> &nbsp;·&nbsp; <a class="text-link" href="#history">Selected milestones</a> &nbsp;·&nbsp; <a class="text-link" href="/education/#educator-research">Teaching and rubrics context</a></p>
     </header>
@@ -361,13 +361,13 @@
 
         <ol class="history-list">
           <li class="history-item">
-            <time class="history-date" datetime="2023">2023</time>
+            <time class="history-date" datetime="2023">Early 2023</time>
             <div class="history-body">
               <div class="history-subhead">
                 <strong class="history-title">Early adoption in education</strong>
                 <span class="discipline-tag">Personal history</span>
               </div>
-              <p>Began using generative AI while teaching in Egypt, accessing ChatGPT through Telegram bots before official local availability. Explored applications in lesson planning, student reporting and classroom preparation.</p>
+              <p>While teaching in Egypt after ChatGPT launched in November 2022, used a Telegram bot to bring generative AI into lesson planning and student reports months before official local access opened in November 2023.</p>
               <div class="history-links">
                 <a class="project-link" href="/education/#educator-research">Teaching and rubrics context</a>
               </div>
@@ -378,10 +378,10 @@
             <time class="history-date" datetime="2025">2025</time>
             <div class="history-body">
               <div class="history-subhead">
-                <strong class="history-title">Structured prompting and tool development</strong>
+                <strong class="history-title">Workflows, custom tools, and multi-model testing</strong>
                 <span class="discipline-tag">Personal history</span>
               </div>
-              <p>Began exploring more systematic approaches to prompting, workflow automation and AI tool development, developing a growing interest in reliability and repeatability.</p>
+              <p>Expanded into AI-assisted sales workflows, custom business tools, and cross-model experimentation, growing more focused on repeatability and how to test AI behavior systematically.</p>
               <div class="history-links">
                 <a class="project-link" href="/work/">Selected software projects</a>
               </div>
@@ -504,6 +504,17 @@
             <h3>AI assistance &amp; editorial scope</h3>
             <p>The nine retrospective articles were prepared with AI-assisted drafting and editorial review against archived records, keeping invented reader examples distinct from recorded logs. Private repositories remain confidential, and these articles are not peer-reviewed.</p>
           </div>
+        </div>
+
+        <div class="literature-box" id="published-context" aria-labelledby="literature-title">
+          <h3 id="literature-title">How these notes connect to published research</h3>
+          <p class="literature-lede">I’m self-taught and not an academic. None of the notes here claim scientific priority or equivalence to peer-reviewed studies. Where a small test I ran touches a problem established researchers have studied more rigorously, I track those papers to check my assumptions:</p>
+          <ul class="literature-list">
+            <li><strong>Grading heuristics vs. model judges:</strong> <a class="text-link" href="/research/grant-check/">Grant Check</a> examines a brittle regex grader alongside an LLM judge, touching questions explored more broadly in Zheng et al. (2023), <a class="text-link" href="https://arxiv.org/abs/2306.05685" target="_blank" rel="noopener noreferrer"><em>Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena</em><span class="sr-only"> (opens in a new tab)</span></a> (NeurIPS 2023).</li>
+            <li><strong>Pass rates and unobserved behavior:</strong> <a class="text-link" href="/research/not-observed/">The trouble with a quiet agent</a> separates <code>Not observed</code> from <code>Pass</code>, echoing broader evaluation concerns raised in Kapoor et al. (2024), <a class="text-link" href="https://arxiv.org/abs/2407.01502" target="_blank" rel="noopener noreferrer"><em>AI Agents That Matter</em><span class="sr-only"> (opens in a new tab)</span></a>.</li>
+            <li><strong>Data vs. instruction boundaries:</strong> Agent Sandbox’s <code>edge_payload_recovery</code> check and the illustrative <a class="text-link" href="/sandbox/#scenario=conflict&amp;view=compare">Conflicting Instruction</a> browser simulation draw on the trust-boundary problem formalized in Greshake et al. (2023, <a class="text-link" href="https://arxiv.org/abs/2302.12173" target="_blank" rel="noopener noreferrer">arXiv:2302.12173<span class="sr-only"> (opens in a new tab)</span></a>) and Wallace et al. (2024), <a class="text-link" href="https://arxiv.org/abs/2404.13208" target="_blank" rel="noopener noreferrer"><em>The Instruction Hierarchy</em><span class="sr-only"> (opens in a new tab)</span></a>.</li>
+            <li><strong>Tail latency under HTTP 200 success:</strong> <a class="text-link" href="/research/latency-under-load/">Thirteen thousand successful requests</a> observes a well-known systems behavior documented in Dean and Barroso (2013), <a class="text-link" href="https://research.google/pubs/the-tail-at-scale/" target="_blank" rel="noopener noreferrer"><em>The Tail at Scale</em><span class="sr-only"> (opens in a new tab)</span></a> (<em>Communications of the ACM</em>).</li>
+          </ul>
         </div>
       </div>
     </section>
