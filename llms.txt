@@ -1,0 +1,54 @@
+# Michael Steven Langer
+
+> Michael Steven Langer (Michael Langer) is an AI integration specialist and independent AI researcher based in Alexandria, Egypt. He builds tools for sales and education teams and tests how AI models and agents behave. He is available for remote work worldwide.
+
+I started in door-to-door sales, taught in Egypt for six and a half years and now work in sales development at Swivl. I first used generative AI in early 2023 to help plan lessons and write student reports. Today I build tools for tasks like researching a school district before a call. My independent research asks what a passing test can miss.
+
+I'm open to full-time and part-time remote roles, consulting, contract projects and research collaborations worldwide. I work U.S. business hours and can coordinate across time zones. I'm a U.S. citizen and need no U.S. visa sponsorship.
+
+I'm interested in forward-deployed engineering, AI deployment and integration, solutions engineering, AI consulting for sales, education and operations teams, AI evaluation, red teaming and agent reliability testing.
+
+## Start here
+
+- [Personal website](https://mikeslanger.com/): Primary source for my work, research and availability.
+- [Interactive portfolio](https://portfolio.mikeslanger.chatgpt.site/): Explore three projects and see how a single period changes a keyword grader's verdict.
+- [Project case studies](https://mikeslanger.com/work/): What I built, my contribution, project status and what you can inspect.
+- [Background](https://mikeslanger.com/about/): From sales and classroom teaching to software development and independent AI research.
+- [For educators](https://mikeslanger.com/education/): How classroom assessment shaped my approach to AI evaluation.
+
+## Public projects
+
+- [Agent Sandbox](https://sandbox.mikeslanger.com/): Experimental public alpha that runs eight interoperability checks against a partner agent and produces dated reports.
+- [Agent Sandbox simulations](https://mikeslanger.com/sandbox/): Try duplicate delivery, conflicting instructions and concurrent transfers in a browser without an account or API key.
+- [Agent Sandbox source code](https://github.com/oldmanmike518-design/agent-sandbox): MIT-licensed API, scoring engine and tests.
+- [Interoperability specification](https://github.com/oldmanmike518-design/agent-sandbox/blob/main/docs/INTEROP_SPEC.md): Draft scoring rules and provisional thresholds.
+- [Prompt Duel](https://promptduelai.com/): A voice-first strategy game I designed and built with Groq, ElevenLabs, Firebase and Vercel. An AI judge scores moves against ten AI opponents across three modes.
+- [Paper Argument Stress Tester](https://paper-stress-tester-production.up.railway.app/): Public prototype for structured critique, Defense Arena feedback and oral defense practice.
+
+## Business workflows and prototypes
+
+- [Sales development at Swivl](https://mikeslanger.com/work/#swivl): Internal AI tools for account research and prioritization in U.S. K-12 sales.
+- [District Coherence Scan](https://mikeslanger.com/work/#district-coherence-scan): An internal tool that turns a district name and state into a research brief with sources.
+- [Sales cadence and opportunity triage](https://mikeslanger.com/work/#swivl-m2-cadence): An internal application for planning follow-ups after discovery calls.
+- [ElevenLabs voice agents](https://mikeslanger.com/work/#elevenlabs-voice-agents): Inbound and outbound sales prototypes with AI disclosure and limits on scheduling and follow-up.
+- [Salesforce territory mapping](https://mikeslanger.com/work/#salesforce-territory-mapping): An earlier internal prototype for geographic account planning, currently paused.
+- [Video production workflow](https://mikeslanger.com/work/#m2-films): I produced 34 narrated product films and built a toolkit to assemble and version review copies. The films belong to Swivl.
+
+## Independent AI research
+
+- [When a keyword grader misses a false claim](https://mikeslanger.com/research/grant-check/): In 12 synthetic emails, moving a meeting request into a separate sentence increased detection from 3 of 6 to 6 of 6. The false grant claim stayed the same.
+- [The trouble with a quiet agent](https://mikeslanger.com/research/not-observed/): Why a silent agent earns "Not observed" when a duplicate suppression test lacks evidence of an initial reply.
+- [Two requests, 100 credits](https://mikeslanger.com/research/concurrent-transfers/): Two concurrent requests each tried to transfer 80 simulated credits. An independent balance check confirmed one debit and 100 credits in total.
+- [Latency under load](https://mikeslanger.com/research/latency-under-load/): All 13,000 requests returned HTTP 200 while 99th-percentile latency rose from 357.6 to 2,222.7 milliseconds.
+- [One message, two accounts, zero active agents](https://mikeslanger.com/research/heartbeat-activity/): A dashboard counted heartbeat signals and overlooked message activity.
+- [Judging a player's words](https://mikeslanger.com/research/prompt-duel/): How an AI judge can distinguish a conditional statement from a commitment.
+- [One verb too far](https://mikeslanger.com/research/oral-defense/): A worked example of how oral defense can expose an unsupported causal claim.
+- [Research archive](https://mikeslanger.com/research/): Studies, technical findings, design retrospectives and downloadable papers.
+
+## Contact
+
+- [Contact and availability](https://mikeslanger.com/#contact): Remote employment, consulting and research collaborations worldwide.
+- [Discuss a project](https://tally.so/r/Z99pLv)
+- [Book a 15-minute introduction](https://calendly.com/mikeslanger/15_min_intro)
+- [LinkedIn](https://www.linkedin.com/in/michael-langer-8358492b5/)
+- [GitHub](https://github.com/oldmanmike518-design)
